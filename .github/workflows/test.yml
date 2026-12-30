@@ -12,6 +12,9 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,28 +22,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check scripts
-        shell: pwsh
-        run: ./tests/Test-Repo.ps1
-      - name: Build the local app
-        shell: pwsh
-        run: ./scripts/Build-LocalPolicyAnalyzer.ps1 -Destination "$env:RUNNER_TEMP/PolicyAnalyzer-Local"
-      - name: Serve it and check the response
-        shell: pwsh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: App matches its source
+        run: node build.js --check
+      - name: Analysis and agent tests
+        run: node --test tests/engine.test.js tests/agent.test.js
+      - name: Export and unattended review
+        run: ./tests/Test-Scripts.ps1
+      - name: Browser lockdown
         run: |
-          $app = "$env:RUNNER_TEMP/PolicyAnalyzer-Local/Start-PolicyAnalyzer.ps1"
-          $server = Start-Process pwsh -ArgumentList '-NoProfile', '-File', $app, '-NoBrowser' -PassThru
-          try {
-            $page = $null
-            foreach ($try in 1..30) {
-              try { $page = Invoke-WebRequest http://localhost:8765/ -TimeoutSec 5; break } catch { Start-Sleep 1 }
-            }
-            if (-not $page) { throw 'The local server did not start' }
-            if ("$($page.Headers['Content-Security-Policy'])" -notlike "connect-src 'self';*") { throw 'Security header missing' }
-            if ($IsLinux) {
-              pip install --quiet playwright==1.49.1
-              playwright install --with-deps chromium
-              python3 ./tests/test_egress.py
-              if ($LASTEXITCODE -ne 0) { throw 'A connection was not blocked' }
-            }
-          } finally { Stop-Process -Id $server.Id }
+          pip install --quiet playwright
+          if ($IsLinux) { playwright install --with-deps chromium } else { playwright install chromium }
+          python tests/test_egress.py
+          exit $LASTEXITCODE

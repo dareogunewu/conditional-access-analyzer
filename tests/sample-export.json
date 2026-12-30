@@ -1,26 +1,86 @@
 {
-  "conditionalAccessPolicies": [
+  "schema": "conditional-access-export/1",
+  "exportedAt": "2026-12-30T09:00:00Z",
+  "tenantId": "90000000-0000-4000-8000-000000000001",
+  "policies": [
     {
-      "id": "00000000-0000-4000-8000-000000000001",
-      "displayName": "Microsoft-managed: Block legacy authentication",
-      "state": "enabledForReportingButNotEnforced",
-      "createdDateTime": "2026-10-01T00:00:00Z",
-      "templateId": "22222222-2222-4222-8222-222222222222",
+      "id": "f0000000-0000-4000-8000-000000000001",
+      "displayName": "Require MFA for all users",
+      "state": "enabled",
+      "createdDateTime": "2025-03-10T09:00:00Z",
+      "modifiedDateTime": "2025-03-10T09:00:00Z",
+      "templateId": null,
       "conditions": {
         "users": {
           "includeUsers": [
             "All"
           ],
           "excludeUsers": [
-            "11111111-1111-4111-8111-111111111111"
+            "a0000000-0000-4000-8000-000000000001"
           ],
-          "excludeGroups": []
+          "includeGroups": [],
+          "excludeGroups": [
+            "b0000000-0000-4000-8000-000000000002"
+          ],
+          "includeRoles": [],
+          "excludeRoles": []
         },
         "applications": {
           "includeApplications": [
             "All"
           ],
-          "excludeApplications": []
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "clientAppTypes": [
+          "all"
+        ],
+        "locations": {
+          "includeLocations": [
+            "All"
+          ],
+          "excludeLocations": [
+            "d0000000-0000-4000-8000-000000000001"
+          ]
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "f0000000-0000-4000-8000-000000000002",
+      "displayName": "Block legacy authentication",
+      "state": "enabled",
+      "createdDateTime": "2025-03-10T09:00:00Z",
+      "modifiedDateTime": "2025-03-10T09:00:00Z",
+      "templateId": null,
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [
+            "a0000000-0000-4000-8000-000000000001"
+          ],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": []
         },
         "clientAppTypes": [
           "exchangeActiveSync",
@@ -31,28 +91,39 @@
         "operator": "OR",
         "builtInControls": [
           "block"
-        ]
-      }
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
     },
     {
-      "id": "00000000-0000-4000-8000-000000000002",
-      "displayName": "Microsoft-managed: Multifactor authentication for all users",
-      "state": "enabledForReportingButNotEnforced",
-      "createdDateTime": "2026-12-20T00:00:00Z",
-      "templateId": "22222222-2222-4222-8222-222222222222",
+      "id": "f0000000-0000-4000-8000-000000000003",
+      "displayName": "Administrators need MFA",
+      "state": "enabled",
+      "createdDateTime": "2025-04-02T09:00:00Z",
+      "modifiedDateTime": "2025-04-02T09:00:00Z",
+      "templateId": null,
       "conditions": {
         "users": {
-          "includeUsers": [
-            "All"
+          "includeUsers": [],
+          "excludeUsers": [
+            "a0000000-0000-4000-8000-000000000001"
           ],
-          "excludeUsers": [],
-          "excludeGroups": []
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [
+            "62e90394-69f5-4237-9190-012177145e10"
+          ],
+          "excludeRoles": []
         },
         "applications": {
           "includeApplications": [
             "All"
           ],
-          "excludeApplications": []
+          "excludeApplications": [],
+          "includeUserActions": []
         },
         "clientAppTypes": [
           "all"
@@ -62,30 +133,211 @@
         "operator": "OR",
         "builtInControls": [
           "mfa"
-        ]
-      }
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
     },
     {
-      "id": "00000000-0000-4000-8000-000000000003",
-      "displayName": "Microsoft-managed: Block device code flow",
-      "state": "disabled",
-      "createdDateTime": "2026-09-01T00:00:00Z",
-      "templateId": "22222222-2222-4222-8222-222222222222",
+      "id": "f0000000-0000-4000-8000-000000000004",
+      "displayName": "Compliant device or MFA for Office 365",
+      "state": "enabled",
+      "createdDateTime": "2025-06-18T09:00:00Z",
+      "modifiedDateTime": "2025-06-18T09:00:00Z",
+      "templateId": null,
       "conditions": {
         "users": {
           "includeUsers": [
             "All"
           ],
           "excludeUsers": [
-            "11111111-1111-4111-8111-111111111111"
+            "a0000000-0000-4000-8000-000000000001"
           ],
-          "excludeGroups": []
+          "includeGroups": [],
+          "excludeGroups": [
+            "b0000000-0000-4000-8000-000000000009"
+          ],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "applications": {
+          "includeApplications": [
+            "Office365"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "clientAppTypes": [
+          "all"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "compliantDevice",
+          "mfa"
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "f0000000-0000-4000-8000-000000000005",
+      "displayName": "Payroll: sign in again every hour",
+      "state": "enabled",
+      "createdDateTime": "2025-08-21T09:00:00Z",
+      "modifiedDateTime": "2025-08-21T09:00:00Z",
+      "templateId": null,
+      "conditions": {
+        "users": {
+          "includeUsers": [],
+          "excludeUsers": [],
+          "includeGroups": [
+            "b0000000-0000-4000-8000-000000000001"
+          ],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "applications": {
+          "includeApplications": [
+            "c0000000-0000-4000-8000-000000000001"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "clientAppTypes": [
+          "all"
+        ]
+      },
+      "grantControls": null,
+      "sessionControls": {
+        "signInFrequency": {
+          "isEnabled": true,
+          "value": 1,
+          "type": "hours",
+          "frequencyInterval": "timeBased"
+        }
+      }
+    },
+    {
+      "id": "f0000000-0000-4000-8000-000000000006",
+      "displayName": "Risky sign-ins need MFA",
+      "state": "enabledForReportingButNotEnforced",
+      "createdDateTime": "2026-08-01T09:00:00Z",
+      "modifiedDateTime": "2026-08-01T09:00:00Z",
+      "templateId": null,
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
         },
         "applications": {
           "includeApplications": [
             "All"
           ],
-          "excludeApplications": []
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "clientAppTypes": [
+          "all"
+        ],
+        "signInRiskLevels": [
+          "high",
+          "medium"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "f0000000-0000-4000-8000-000000000007",
+      "displayName": "Protect security info registration",
+      "state": "disabled",
+      "createdDateTime": "2025-09-01T09:00:00Z",
+      "modifiedDateTime": "2025-09-01T09:00:00Z",
+      "templateId": "e0000000-0000-4000-8000-000000000001",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [
+            "a0000000-0000-4000-8000-000000000001"
+          ],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "applications": {
+          "includeApplications": [],
+          "excludeApplications": [],
+          "includeUserActions": [
+            "urn:user:registersecurityinfo"
+          ]
+        },
+        "clientAppTypes": [
+          "all"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "f0000000-0000-4000-8000-000000000008",
+      "displayName": "Microsoft-managed: Block device code flow",
+      "state": "enabledForReportingButNotEnforced",
+      "createdDateTime": "2026-11-12T09:00:00Z",
+      "modifiedDateTime": "2026-11-12T09:00:00Z",
+      "templateId": "e0000000-0000-4000-8000-000000000001",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [
+            "a0000000-0000-4000-8000-000000000001"
+          ],
+          "includeGroups": [],
+          "excludeGroups": [
+            "b0000000-0000-4000-8000-000000000003"
+          ],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": []
         },
         "clientAppTypes": [
           "all"
@@ -98,63 +350,39 @@
         "operator": "OR",
         "builtInControls": [
           "block"
-        ]
-      }
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000004",
-      "displayName": "Contoso - Template based admin MFA",
-      "state": "enabled",
-      "createdDateTime": "2026-01-01T00:00:00Z",
-      "templateId": "22222222-2222-4222-8222-222222222222",
-      "conditions": {
-        "users": {
-          "includeRoles": [
-            "62e90394-69f5-4237-9190-012177145e10"
-          ],
-          "excludeUsers": [
-            "11111111-1111-4111-8111-111111111111"
-          ],
-          "excludeGroups": []
-        },
-        "applications": {
-          "includeApplications": [
-            "All"
-          ],
-          "excludeApplications": []
-        },
-        "clientAppTypes": [
-          "all"
-        ]
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
       },
-      "grantControls": {
-        "operator": "OR",
-        "builtInControls": [
-          "mfa"
-        ]
-      }
+      "sessionControls": null
     },
     {
-      "id": "00000000-0000-4000-8000-000000000005",
-      "displayName": "Contoso - Block legacy auth",
-      "state": "enabled",
-      "createdDateTime": "2025-01-01T00:00:00Z",
-      "templateId": null,
+      "id": "f0000000-0000-4000-8000-000000000009",
+      "displayName": "Microsoft-managed: Block legacy authentication",
+      "state": "disabled",
+      "createdDateTime": "2026-09-01T09:00:00Z",
+      "modifiedDateTime": "2026-09-01T09:00:00Z",
+      "templateId": "e0000000-0000-4000-8000-000000000001",
       "conditions": {
         "users": {
           "includeUsers": [
             "All"
           ],
           "excludeUsers": [
-            "11111111-1111-4111-8111-111111111111"
+            "a0000000-0000-4000-8000-000000000001"
           ],
-          "excludeGroups": []
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
         },
         "applications": {
           "includeApplications": [
             "All"
           ],
-          "excludeApplications": []
+          "excludeApplications": [],
+          "includeUserActions": []
         },
         "clientAppTypes": [
           "exchangeActiveSync",
@@ -165,8 +393,88 @@
         "operator": "OR",
         "builtInControls": [
           "block"
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "f0000000-0000-4000-8000-000000000010",
+      "displayName": "Microsoft-managed: Multifactor authentication for all users",
+      "state": "enabledForReportingButNotEnforced",
+      "createdDateTime": "2026-12-18T09:00:00Z",
+      "modifiedDateTime": "2026-12-18T09:00:00Z",
+      "templateId": "e0000000-0000-4000-8000-000000000001",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "clientAppTypes": [
+          "all"
         ]
-      }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ],
+        "authenticationStrength": null,
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
     }
-  ]
+  ],
+  "namedLocations": [
+    {
+      "id": "d0000000-0000-4000-8000-000000000001",
+      "displayName": "Head office",
+      "isTrusted": true
+    }
+  ],
+  "names": {
+    "a0000000-0000-4000-8000-000000000001": {
+      "name": "Emergency access 1",
+      "type": "user"
+    },
+    "b0000000-0000-4000-8000-000000000001": {
+      "name": "Payroll team",
+      "type": "group"
+    },
+    "b0000000-0000-4000-8000-000000000002": {
+      "name": "Service accounts",
+      "type": "group"
+    },
+    "b0000000-0000-4000-8000-000000000003": {
+      "name": "Teams Rooms devices",
+      "type": "group"
+    },
+    "b0000000-0000-4000-8000-000000000009": {
+      "missing": true
+    },
+    "c0000000-0000-4000-8000-000000000001": {
+      "name": "Payroll",
+      "type": "application"
+    },
+    "62e90394-69f5-4237-9190-012177145e10": {
+      "name": "Global Administrator",
+      "type": "role"
+    }
+  }
 }

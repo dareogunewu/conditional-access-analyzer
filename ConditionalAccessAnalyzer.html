@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Vj6ku7fJ+5VlP+Y5SJR2sgIdhYtMBYnVHkBihbyUto='; style-src 'sha256-9Lp7h9e+KJuV1Yr1pfrOBl/hjJBY3/qrv82FiWD6B+8='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Access Analyzer</title>
+<style>
+:root { color-scheme: light dark; --page: #f4f6fa; --card: #fff; --ink: #16233a; --muted: #55657c; --line: #d6dde8; --accent: #0b7464; --on-accent: #fff; --bar: #0b1322; --bar-ink: #f1f5fb; --bar-muted: #a9b8ce; --red: #b3261e; --amber: #8f5200; --blue: #2459b0; --green: #0b7464; }
+@media (prefers-color-scheme: dark) { :root { --page: #0b1322; --card: #142036; --ink: #edf2fa; --muted: #a6b5cb; --line: #2b3a54; --accent: #3fd0b4; --on-accent: #07251f; --bar: #070d18; --red: #ff8f88; --amber: #f2b24a; --blue: #8db8ff; --green: #3fd0b4; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
+h1 { font-size: 28px; line-height: 1.25; text-wrap: balance; } h2 { font-size: 19px; } h3 { font-size: 16px; }
+a { color: var(--accent); } .muted, small { color: var(--muted); } .lead { font-size: 17px; max-width: 70ch; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; display: grid; gap: 28px; }
+section { display: grid; gap: 14px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.button { display: inline-block; font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); cursor: pointer; justify-self: start; }
+.button:hover { border-color: var(--accent); } .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hidden-input { position: absolute; opacity: 0; width: 1px; height: 1px; } .hidden-input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 2px; }
+.link { font: inherit; font-weight: 600; padding: 0; border: 0; background: none; color: var(--accent); text-align: left; text-decoration: underline; cursor: pointer; }
+.start { max-width: 760px; padding-top: 12vh; } .start h1 { font-size: 42px; } .brand { color: var(--accent); font-weight: 600; }
+.drop { border: 2px dashed var(--line); border-radius: 10px; padding: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .error { color: var(--red); font-weight: 600; }
+.alert { background: var(--red); color: var(--page); padding: 10px 24px; }
+header { background: var(--bar); color: var(--bar-ink); } header .muted { color: var(--bar-muted); }
+.bar, nav { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } header .button:not(.primary) { background: transparent; color: var(--bar-ink); border-color: #41516b; } header .primary { background: #3fd0b4; border-color: #3fd0b4; color: #07251f; }
+nav { justify-content: flex-start; gap: 4px 20px; padding-block: 0; } nav button { font: inherit; color: var(--bar-muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; cursor: pointer; }
+nav button:hover { color: var(--bar-ink); } nav [aria-current] { color: var(--bar-ink); border-color: #3fd0b4; font-weight: 600; } .count { margin-left: 6px; color: var(--bar-muted); font-weight: 400; }
+.check { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; } .check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); } .check small { display: block; }
+.panel, .goal, .finding, .policy, .managed { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+.choices { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; } .goal { display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--muted); font-size: 15px; } .goal ul { list-style: none; padding: 0; display: grid; gap: 6px; } .goal .foot { margin-top: auto; }
+.goal.in-place { border-top-color: var(--green); } .goal.partial { border-top-color: var(--amber); } .goal.report-only { border-top-color: var(--blue); } .goal.missing { border-top-color: var(--red); }
+.tag { display: inline-block; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; } .tag::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.tag.in-place, .tag.on { color: var(--green); } .tag.partial, .tag.medium { color: var(--amber); } .tag.report-only, .tag.low { color: var(--blue); } .tag.missing, .tag.high { color: var(--red); }
+.stack { display: grid; gap: 12px; } .finding { display: grid; grid-template-columns: 90px 1fr; gap: 8px 16px; } .finding > div { display: grid; gap: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; } .chip { font: inherit; padding: 5px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); cursor: pointer; } .chip[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.search { display: grid; gap: 6px; font-weight: 600; } .search input { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.policy { display: grid; gap: 14px; } .policy.marked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); } .title { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; } .title .tag { align-self: auto; }
+.sentence { display: grid; grid-template-columns: repeat(4, 1fr); } .part { padding: 2px 18px; border-left: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; } .part:first-child { padding-left: 0; border: 0; }
+.part h3, .except h4 { font-size: 14px; color: var(--accent); } .item { font-weight: 600; } .except { margin-top: 8px; color: var(--amber); } .except h4 { color: inherit; } .notes { list-style: none; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.notes .tag { min-width: 80px; }
+.managed { display: grid; grid-template-columns: 170px 1fr; gap: 20px; } .managed > div:last-child { display: grid; gap: 8px; } .clock { display: grid; align-content: start; color: var(--blue); } .clock strong { font-size: 26px; line-height: 1.2; } .clock.due { color: var(--red); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; } dt { color: var(--muted); }
+@media (max-width: 760px) { .sentence { grid-template-columns: 1fr; gap: 12px; } .part { padding: 0; border: 0; } .finding, .managed { grid-template-columns: 1fr; } .start h1 { font-size: 32px; } dl { grid-template-columns: 1fr; } }
+@media print { header, .filters, .search, .panel { display: none; } article { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script>
+// Analysis engine. Pure functions: no page access, no network, no storage.
+const Engine = (() => {
+  'use strict';
+  const LEARN = 'https://learn.microsoft.com/entra/identity/conditional-access/';
+  const GLOBAL_ADMIN = '62e90394-69f5-4237-9190-012177145e10';
+  const PHISHING_RESISTANT_STRENGTH = '00000000-0000-0000-0000-000000000004';
+  const PHISHING_RESISTANT_METHODS = ['fido2', 'windowsHelloForBusiness', 'x509CertificateMultiFactor'];
+  const EMPTY_ID = '00000000-0000-0000-0000-000000000000';
+  const DAY = 86400000;
+  const LEVELS = ['High', 'Medium', 'Low', 'Info'];
+  const STATES = { enabled: 'On', disabled: 'Off', enabledForReportingButNotEnforced: 'Report-only' };
+  const KEYWORDS = {
+    All: 'All', None: 'None', GuestsOrExternalUsers: 'Guests and external users', Office365: 'Office 365',
+    MicrosoftAdminPortals: 'Microsoft admin portals', AllTrusted: 'All trusted locations',
+    'urn:user:registersecurityinfo': 'Register security information', 'urn:user:registerdevice': 'Register or join devices',
+  };
+  const CONTROLS = {
+    block: 'Block access', mfa: 'Require MFA', compliantDevice: 'Require compliant device',
+    domainJoinedDevice: 'Require hybrid joined device', approvedApplication: 'Require approved app',
+    compliantApplication: 'Require app protection policy', passwordChange: 'Require password change',
+    riskRemediation: 'Require risk remediation',
+  };
+
+  const list = value => (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean);
+  const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+  // ---------- Reading the export ----------
+
+  /** Accepts this project's export, or a raw Microsoft Graph policy list. */
+  function read(json) {
+    if (!isObject(json) && !Array.isArray(json)) throw new Error('This file is not a policy export.');
+    const raw = Array.isArray(json) ? json : list(json.policies || json.conditionalAccessPolicies || json.value);
+    if (!raw.length) throw new Error('No Conditional Access policies were found in this file.');
+    if (!raw.every(p => isObject(p) && p.id && p.displayName && isObject(p.conditions))) {
+      throw new Error('This file has items that are not Conditional Access policies.');
+    }
+    const names = new Map();
+    for (const [id, entry] of Object.entries(isObject(json.names) ? json.names : {})) names.set(id.toLowerCase(), entry);
+    for (const place of list(json.namedLocations)) {
+      if (place.id) names.set(place.id.toLowerCase(), { name: place.displayName, type: 'location', trusted: place.isTrusted === true });
+    }
+    return {
+      tenantId: json.tenantId || '', exportedAt: json.exportedAt || '', namesIncluded: names.size > 0, names,
+      policies: raw.map(facts).sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }
+
+  /** Reduces one Graph policy to the facts the checks need. */
+  function facts(raw) {
+    const c = raw.conditions, users = c.users || {}, apps = c.applications || {}, grant = raw.grantControls || {};
+    const clients = list(c.clientAppTypes);
+    const controls = list(grant.builtInControls);
+    const strength = grant.authenticationStrength || null;
+    const methods = list(strength && strength.allowedCombinations);
+    const guests = field => list(users[field]).length > 0;
+    const p = {
+      id: raw.id, name: raw.displayName, state: STATES[raw.state] || String(raw.state), created: raw.createdDateTime || '',
+      modified: raw.modifiedDateTime || '', templateId: raw.templateId || '', raw,
+      include: { users: list(users.includeUsers), groups: list(users.includeGroups), roles: list(users.includeRoles), guests: guests('includeGuestsOrExternalUsers') },
+      exclude: { users: list(users.excludeUsers), groups: list(users.excludeGroups), roles: list(users.excludeRoles), guests: guests('excludeGuestsOrExternalUsers') || list(users.excludeUsers).includes('GuestsOrExternalUsers') },
+      workloads: list((c.clientApplications || {}).includeServicePrincipals),
+      apps: list(apps.includeApplications), excludedApps: list(apps.excludeApplications), actions: list(apps.includeUserActions),
+      appFilter: Boolean(apps.applicationFilter),
+      clients, platforms: list((c.platforms || {}).includePlatforms), excludedPlatforms: list((c.platforms || {}).excludePlatforms),
+      locations: list((c.locations || {}).includeLocations), excludedLocations: list((c.locations || {}).excludeLocations),
+      deviceFilter: Boolean((c.devices || {}).deviceFilter),
+      flows: list((c.authenticationFlows || {}).transferMethods).join(',').split(',').map(s => s.trim()).filter(s => s && s !== 'none'),
+      signInRisk: list(c.signInRiskLevels), userRisk: list(c.userRiskLevels),
+      workloadRisk: list(c.servicePrincipalRiskLevels), agentRisk: list(c.agentIdRiskLevels), insiderRisk: list(c.insiderRiskLevels),
+      controls, custom: list(grant.customAuthenticationFactors), terms: list(grant.termsOfUse), strength, operator: grant.operator || 'OR',
+    };
+    p.allUsers = p.include.users.includes('All');
+    p.allApps = p.apps.includes('All');
+    p.blocks = controls.includes('block');
+    p.asksMfa = controls.includes('mfa') || Boolean(strength);
+    const choices = controls.length + p.custom.length + p.terms.length + (strength ? 1 : 0);
+    p.enforcesMfa = p.asksMfa && (p.operator === 'AND' || choices === 1);
+    p.phishingResistant = p.enforcesMfa && Boolean(strength) && (strength.id === PHISHING_RESISTANT_STRENGTH ||
+      (methods.length > 0 && methods.every(m => PHISHING_RESISTANT_METHODS.includes(m))));
+    p.legacyOnly = clients.length > 0 && clients.every(x => x === 'exchangeActiveSync' || x === 'other');
+    p.hasRisk = [p.signInRisk, p.userRisk, p.workloadRisk, p.agentRisk, p.insiderRisk].some(r => r.length);
+    const modern = !clients.length || clients.includes('all') || (clients.includes('browser') && clients.includes('mobileAppsAndDesktopClients'));
+    p.narrowed = p.hasRisk || p.flows.length > 0 || p.deviceFilter || !modern || p.appFilter ||
+      (p.platforms.length > 0 && !p.platforms.includes('all')) || p.excludedPlatforms.length > 0 ||
+      (p.locations.length > 0 && !p.locations.includes('All'));
+    p.exclusionCount = p.exclude.users.length + p.exclude.groups.length + p.exclude.roles.length;
+    p.owner = /^\s*microsoft-managed:/i.test(p.name) ? 'Microsoft' : p.templateId && p.templateId !== EMPTY_ID ? 'Template' : 'You';
+    p.purpose = purpose(p);
+    return p;
+  }
+
+  function purpose(p) {
+    if (p.agentRisk.length) return 'Agent risk';
+    if (p.workloadRisk.length) return 'Workload risk';
+    if (p.workloads.length) return 'Workload access';
+    if (p.userRisk.length) return 'User risk';
+    if (p.signInRisk.length) return 'Sign-in risk';
+    if (p.blocks && p.flows.includes('deviceCodeFlow')) return 'Block device code flow';
+    if (p.blocks && p.legacyOnly) return 'Block legacy authentication';
+    if (p.actions.includes('urn:user:registersecurityinfo')) return 'Security information registration';
+    if (p.asksMfa && p.include.roles.length && !p.allUsers) return 'MFA for administrators';
+    if (p.asksMfa && p.allUsers && p.allApps) return 'MFA for all users';
+    if (p.controls.includes('compliantDevice') || p.controls.includes('domainJoinedDevice')) return 'Managed devices';
+    return p.blocks ? 'Block access' : 'Other';
+  }
+
+  // ---------- Baseline coverage ----------
+  // Each test returns null when a policy is unrelated, or the list of reasons it covers only part of the goal.
+
+  function gaps(p, { apps = true } = {}) {
+    const found = [];
+    if (!p.allUsers) found.push('does not include all users');
+    if (apps && !p.allApps) found.push('does not include all resources');
+    if (p.excludedApps.length) found.push(`excludes ${plural(p.excludedApps.length, 'resource')}`);
+    if (p.excludedLocations.length) found.push('skips some locations');
+    if (p.exclude.guests) found.push('excludes guests');
+    if (p.exclude.roles.length) found.push(`excludes ${plural(p.exclude.roles.length, 'admin role')}`);
+    return found;
+  }
+  const BASELINE = [
+    { id: 'mfa-all', title: 'MFA for all users', page: 'policy-all-users-mfa-strength', why: 'A stolen password should not be enough to sign in.',
+      test: p => p.enforcesMfa && p.allUsers && p.allApps && !p.narrowed ? gaps(p) : null },
+    { id: 'admins', title: 'Phishing-resistant MFA for administrators', page: 'policy-admin-phish-resistant-mfa', why: 'Administrators are the most valuable phishing target.',
+      test: p => {
+        if (!p.enforcesMfa || p.narrowed || !p.allApps || !(p.include.roles.length || (p.allUsers && p.phishingResistant))) return null;
+        const found = [];
+        if (!p.phishingResistant) found.push('accepts methods that can be phished');
+        if (!p.allUsers && !p.include.roles.includes(GLOBAL_ADMIN)) found.push('does not include Global Administrator');
+        if (p.exclude.roles.length) found.push(`excludes ${plural(p.exclude.roles.length, 'admin role')}`);
+        if (p.excludedApps.length) found.push(`excludes ${plural(p.excludedApps.length, 'resource')}`);
+        if (p.excludedLocations.length) found.push('skips some locations');
+        return found;
+      } },
+    { id: 'legacy', title: 'Legacy authentication blocked', page: 'policy-block-legacy-authentication', why: 'Older protocols cannot ask for MFA.',
+      test: p => p.blocks && p.legacyOnly && !p.hasRisk ? [...gaps(p), ...(p.clients.length < 2 ? ['covers only one of two legacy client types'] : [])] : null },
+    { id: 'device-code', title: 'Device code flow blocked', page: 'policy-block-authentication-flows', why: 'Attackers trick users into approving a code for them.',
+      test: p => p.blocks && p.flows.includes('deviceCodeFlow') ? gaps(p) : null },
+    { id: 'registration', title: 'Security information registration protected', page: 'policy-all-users-security-info-registration', why: 'Someone with a stolen password could register their own MFA method.',
+      test: p => p.actions.includes('urn:user:registersecurityinfo') && (p.controls.length || p.strength) ? gaps(p, { apps: false }).filter(g => g !== 'skips some locations') : null },
+    { id: 'sign-in-risk', title: 'Risky sign-ins challenged', page: 'policy-risk-based-sign-in', license: 'Entra ID P2', why: 'Unusual sign-ins need fresh proof.',
+      test: p => p.signInRisk.includes('high') && (p.enforcesMfa || p.blocks) ? gaps(p) : null },
+    { id: 'user-risk', title: 'High-risk users remediated or blocked', page: 'policy-risk-based-user', license: 'Entra ID P2', why: 'Accounts with leaked credentials need recovery.',
+      test: p => p.userRisk.includes('high') && (p.blocks || p.controls.includes('passwordChange') || p.controls.includes('riskRemediation')) ? gaps(p) : null },
+    { id: 'devices', title: 'Managed device required', page: 'policy-all-users-device-compliance', why: 'Limits access from unknown devices.',
+      test: p => {
+        if (!p.controls.some(c => c === 'compliantDevice' || c === 'domainJoinedDevice')) return null;
+        const other = p.operator !== 'AND' && (p.controls.some(c => c !== 'compliantDevice' && c !== 'domainJoinedDevice') || p.strength);
+        return [...gaps(p), ...(p.narrowed ? ['applies only in some conditions'] : []), ...(other ? ['accepts another control instead'] : [])];
+      } },
+  ];
+
+  function coverage(policies) {
+    return BASELINE.map(({ test, page, ...goal }) => {
+      const matches = policies.map(p => ({ policy: p, limits: test(p) })).filter(m => m.limits);
+      const on = matches.filter(m => m.policy.state === 'On');
+      const status = on.some(m => !m.limits.length) ? 'In place' : on.length ? 'Partial'
+        : matches.some(m => m.policy.state === 'Report-only') ? 'Report-only' : 'Missing';
+      return { ...goal, url: LEARN + page, status, matches };
+    });
+  }
+
+  // ---------- Findings ----------
+
+  const id = value => String(value).toLowerCase();
+  const directlyExcluded = p => new Set([...p.exclude.users, ...p.exclude.groups].map(id));
+  const appliesToPeople = p => !p.workloads.length && !p.workloadRisk.length && !p.agentRisk.length;
+
+  function findings(data, options) {
+    const { emergency, now } = options, out = [];
+    const add = (level, code, title, detail, action, p, page) =>
+      out.push({ level, code, title, detail, action, policyId: p ? p.id : '', policy: p || null, url: LEARN + (page || 'overview') });
+    const active = data.policies.filter(p => p.state !== 'Off');
+
+    for (const p of active) {
+      const live = p.state === 'On';
+      if (appliesToPeople(p) && (p.allUsers || p.include.roles.length)) {
+        const excluded = directlyExcluded(p);
+        const missing = emergency.filter(e => !excluded.has(id(e)));
+        if (emergency.length && missing.length) {
+          add(live ? 'High' : 'Medium', 'CA-01', 'Emergency access is not excluded',
+            `${plural(missing.length, 'emergency access entry', 'emergency access entries')} you selected ${missing.length === 1 ? 'is' : 'are'} not excluded directly.`,
+            'Exclude your emergency access accounts or their group, then test them.', p, 'plan-conditional-access');
+        } else if (!emergency.length && !excluded.size) {
+          add(live ? 'High' : 'Medium', 'CA-01', 'No user or group is excluded', 'A mistake in this policy could lock out every administrator it covers.',
+            'Exclude your emergency access accounts.', p, 'plan-conditional-access');
+        }
+      }
+      if (live && p.enforcesMfa && p.excludedLocations.length) {
+        add('Medium', 'CA-02', 'MFA is skipped from some locations', 'Anyone signing in from an excluded location is not asked for MFA by this policy.',
+          'Remove the location exclusion, or confirm that another policy covers it.', p, 'policy-all-users-mfa-strength');
+      }
+      if (live && p.allApps && p.excludedApps.length) {
+        add('Medium', 'CA-03', `${plural(p.excludedApps.length, 'resource')} left out of a broad policy`, 'Sign-ins to the excluded resources are not protected by this policy.',
+          'Confirm each exclusion is still needed and is covered elsewhere.', p, 'concept-conditional-access-cloud-apps');
+      }
+      const direct = p.exclude.users.filter(u => !KEYWORDS[u]).length;
+      if (live && p.allUsers && direct > 5) {
+        add('Medium', 'CA-04', `${direct} users excluded one by one`, 'Individual exclusions are hard to review and tend to outlive their reason.',
+          'Move exceptions to a group with an owner and regular access reviews.', p, 'plan-conditional-access');
+      }
+      if (live && p.asksMfa && !p.enforcesMfa) {
+        add('Low', 'CA-05', 'MFA is only one of several options', 'The policy uses "Require one of the selected controls", so a user can pass without MFA.',
+          'Confirm the other controls are strong enough on their own.', p, 'concept-conditional-access-grant');
+      }
+      if (live && p.allUsers && p.exclude.roles.length) {
+        add('High', 'CA-06', 'Administrator roles are excluded', `${plural(p.exclude.roles.length, 'role')} skip this policy.`,
+          'Remove the role exclusion unless a stronger policy covers those administrators.', p, 'policy-admin-phish-resistant-mfa');
+      }
+      const people = p.include.users.filter(u => u !== 'None').length + p.include.groups.length + p.include.roles.length + (p.include.guests ? 1 : 0);
+      const targets = p.apps.filter(a => a !== 'None').length + p.actions.length + (p.appFilter ? 1 : 0) +
+        list((p.raw.conditions.applications || {}).includeAuthenticationContextClassReferences).length;
+      if (appliesToPeople(p) && (!people || !targets)) {
+        add('Low', 'CA-07', `Policy has no ${people ? 'resources' : 'users'}`, 'It does not apply to any sign-in, but can look like protection in a list.',
+          'Give it a scope, or turn it off and remove it.', p, 'concept-conditional-access-policies');
+      }
+      const lost = references(p).filter(ref => (data.names.get(id(ref)) || {}).missing);
+      if (lost.length) {
+        add('Low', 'CA-08', `${plural(lost.length, 'reference')} could not be found`, 'The policy names users, groups or resources that no longer exist or could not be read.',
+          'Check the policy and remove references to deleted objects.', p, 'plan-conditional-access');
+      }
+      const age = p.created ? Math.floor((now - new Date(p.created)) / DAY) : 0;
+      if (p.state === 'Report-only' && p.owner !== 'Microsoft' && age > 30) {
+        add('Low', 'CA-09', `Report-only, created ${age} days ago`, 'Report-only policies record results but do not protect sign-ins.',
+          'Review the impact, then turn it on or remove it.', p, 'concept-conditional-access-report-only');
+      }
+    }
+
+    for (const item of managed(data, options)) {
+      if (item.policy.state !== 'Report-only' || !item.date) continue;
+      add(item.days <= 0 ? 'High' : 'Medium', 'CA-10', item.days <= 0 ? 'Microsoft could turn this on at any time' : `Microsoft could turn this on in about ${plural(item.days, 'day')}`,
+        'Microsoft-managed policies do not stay in report-only mode. The date is an estimate based on the creation date.',
+        'Review the impact and choose On or Off. Check Message center for the real date.', item.policy, 'managed-policies');
+    }
+    for (const [a, b] of overlaps(active)) {
+      add('Info', 'CA-11', `Same purpose as "${b.name}"`, `Both policies look like "${a.purpose}".`,
+        'Compare their users, resources and exclusions before you merge or remove either one.', a, 'plan-conditional-access');
+      out[out.length - 1].other = b;
+    }
+    for (const goal of coverage(data.policies)) {
+      if (goal.status === 'In place') continue;
+      const level = goal.license || goal.id === 'devices' ? 'Low' : goal.status === 'Partial' ? 'Medium' : 'High';
+      add(level, 'CA-12', `${goal.title}: ${goal.status.toLowerCase()}`, goal.why + (goal.license ? ` Needs ${goal.license}.` : ''),
+        goal.status === 'Report-only' ? 'Review the report-only results, then turn the policy on.' : 'Follow the linked Microsoft guidance. Start in report-only mode.', null, goal.url.slice(LEARN.length));
+    }
+    return out.sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || a.code.localeCompare(b.code));
+  }
+
+  function overlaps(policies) {
+    const pairs = [], skip = ['Other', 'Block access', 'Managed devices', 'Workload access'];
+    policies.forEach((a, i) => policies.slice(i + 1).forEach(b => {
+      if (a.purpose === b.purpose && !skip.includes(a.purpose)) pairs.push([a, b]);
+    }));
+    return pairs;
+  }
+
+  // ---------- Microsoft-managed policies ----------
+
+  function managed(data, { emergency, now }) {
+    return data.policies.filter(p => p.owner !== 'You').map(p => {
+      const excluded = directlyExcluded(p);
+      const date = p.owner === 'Microsoft' && p.state === 'Report-only' && p.created ? new Date(new Date(p.created).getTime() + 30 * DAY) : null;
+      const days = date ? Math.ceil((date - now) / DAY) : null;
+      const safe = !appliesToPeople(p) ? 'Not applicable' : emergency.length ? (emergency.every(e => excluded.has(id(e))) ? 'Yes' : 'No') : 'Not checked';
+      const similar = data.policies.filter(o => o !== p && o.purpose === p.purpose && !['Other', 'Block access'].includes(p.purpose));
+      const replaced = similar.some(o => o.state === 'On');
+      const next = p.owner === 'Template' ? 'Check "Created by" in the admin center to see who owns it.'
+        : safe === 'No' && p.state !== 'Off' ? 'Exclude your emergency access accounts first.'
+        : p.state === 'Report-only' ? (replaced ? 'Compare it with your own policy, then choose On or Off.' : 'Review the impact, then choose On or Off.')
+        : p.state === 'Off' ? (replaced ? 'Confirm your own policy covers the same people and resources.' : 'No similar policy is on. Confirm this gap is intended.')
+        : 'Watch sign-ins and review the exclusions regularly.';
+      return { policy: p, date, days, safe, similar, next };
+    });
+  }
+
+  // ---------- Names and plain-language summaries ----------
+
+  function references(p) {
+    return [...p.include.users, ...p.include.groups, ...p.include.roles, ...p.exclude.users, ...p.exclude.groups, ...p.exclude.roles,
+      ...p.apps, ...p.excludedApps, ...p.locations, ...p.excludedLocations].filter(ref => !KEYWORDS[ref]);
+  }
+
+  /** Turns IDs into names. With masking on, gives stable labels such as "Group 2" instead. */
+  function namer(data, mask) {
+    const labels = new Map(), counts = {};
+    const label = (kind, key) => {
+      if (!labels.has(key)) { counts[kind] = (counts[kind] || 0) + 1; labels.set(key, `${kind} ${counts[kind]}`); }
+      return labels.get(key);
+    };
+    data.policies.forEach(p => label('Policy', 'policy:' + p.id));
+    return {
+      policy: p => (mask ? label('Policy', 'policy:' + p.id) : p.name),
+      ref: (value, kind) => {
+        if (value === 'All' && kind === 'User') return 'All users';
+        if (value === 'All' && kind === 'Resource') return 'All resources';
+        if (KEYWORDS[value]) return KEYWORDS[value];
+        if (mask && kind !== 'Role') return label(kind, id(value));
+        const known = data.names.get(id(value));
+        return known && known.name ? known.name : known && known.missing ? `Not found (${value})` : value;
+      },
+    };
+  }
+
+  /** Who, what, when and result for one policy, each with its exceptions. */
+  function describe(p, names) {
+    const many = (values, kind) => values.map(v => names.ref(v, kind));
+    const who = [...many(p.include.users, 'User'), ...many(p.include.groups, 'Group'), ...many(p.include.roles, 'Role')];
+    if (p.include.guests) who.push('Guests and external users');
+    if (p.workloads.length) who.push(p.workloads.includes('ServicePrincipalsInMyTenant') ? 'All service principals you own' : plural(p.workloads.length, 'service principal'));
+    const whoNot = [...many(p.exclude.users, 'User'), ...many(p.exclude.groups, 'Group'), ...many(p.exclude.roles, 'Role')];
+    if (p.exclude.guests && !p.exclude.users.includes('GuestsOrExternalUsers')) whoNot.push('Guests and external users');
+    const what = [...many(p.apps, 'Resource'), ...many(p.actions, 'Action')];
+    if (p.appFilter) what.push('Resources matching a filter');
+    const when = [];
+    const risk = (label, levels) => levels.length && when.push(`${label}: ${levels.join(', ')}`);
+    risk('Sign-in risk', p.signInRisk); risk('User risk', p.userRisk); risk('Workload risk', p.workloadRisk); risk('Agent risk', p.agentRisk); risk('Insider risk', p.insiderRisk);
+    if (p.legacyOnly) when.push('Legacy authentication clients');
+    else if (p.clients.length && !p.clients.includes('all')) when.push(`Clients: ${p.clients.join(', ')}`);
+    if (p.flows.includes('deviceCodeFlow')) when.push('Device code flow');
+    if (p.flows.includes('authenticationTransfer')) when.push('Authentication transfer');
+    if (p.platforms.length && !p.platforms.includes('all')) when.push(`Platforms: ${p.platforms.join(', ')}`);
+    if (p.locations.length && !p.locations.includes('All')) when.push(`From: ${many(p.locations, 'Location').join(', ')}`);
+    if (p.deviceFilter) when.push('Devices matching a filter');
+    const then = p.controls.map(c => CONTROLS[c] || c);
+    if (p.strength) then.push(`Require strength: ${p.strength.displayName || 'custom'}`);
+    if (p.custom.length) then.push('Custom control');
+    if (p.terms.length) then.push('Accept terms of use');
+    const session = p.raw.sessionControls || {}, extra = [];
+    const frequency = session.signInFrequency;
+    if (frequency && frequency.isEnabled !== false) extra.push(frequency.frequencyInterval === 'everyTime' ? 'Sign in every time' : `Sign in every ${plural(frequency.value, String(frequency.type).replace(/s$/, ''))}`);
+    if (session.persistentBrowser && session.persistentBrowser.isEnabled !== false) extra.push(`Persistent browser: ${session.persistentBrowser.mode}`);
+    if (session.cloudAppSecurity && session.cloudAppSecurity.isEnabled !== false) extra.push('Defender for Cloud Apps control');
+    if (session.applicationEnforcedRestrictions && session.applicationEnforcedRestrictions.isEnabled !== false) extra.push('App enforced restrictions');
+    if (session.secureSignInSession && session.secureSignInSession.isEnabled !== false) extra.push('Token protection');
+    if (session.disableResilienceDefaults) extra.push('Resilience defaults off');
+    if (!then.length && !extra.length) extra.push('Other session control');
+    return [
+      { label: 'Who', items: who.length ? who : ['Nobody'], except: whoNot },
+      { label: 'What', items: what.length ? what : [p.raw.conditions.applications ? 'Nothing selected' : 'All resources'], except: many(p.excludedApps, 'Resource') },
+      { label: 'When', items: when.length ? when : ['Any sign-in'], except: [...many(p.excludedLocations, 'Location'), ...p.excludedPlatforms] },
+      { label: 'Then', items: [...(then.length > 1 ? [`${then.join(p.operator === 'AND' ? ' and ' : ' or ')}`] : then), ...extra], except: [] },
+    ];
+  }
+
+  /** Users and groups that policies exclude, most often first. Likely emergency access candidates. */
+  function commonExclusions(data) {
+    const counts = new Map();
+    for (const p of data.policies) {
+      for (const [kind, values] of [['User', p.exclude.users], ['Group', p.exclude.groups]]) {
+        for (const value of values.filter(v => !KEYWORDS[v])) {
+          const entry = counts.get(id(value)) || { id: value, kind, count: 0 };
+          entry.count += 1; counts.set(id(value), entry);
+        }
+      }
+    }
+    return [...counts.values()].sort((a, b) => b.count - a.count);
+  }
+
+  /** What changed between two exports, matched by policy ID. Findings are compared by level, code and policy. */
+  function compare(before, after, options = {}, mask = false) {
+    const oldNames = namer(before, false), newNames = namer(after, false), shown = namer(after, mask);
+    const old = new Map(before.policies.map(p => [p.id, p])), current = new Set(after.policies.map(p => p.id));
+    const flat = (p, names) => describe(p, names).flatMap(part => [...part.items.map(i => `${part.label}: ${i}`), ...part.except.map(i => `${part.label} except: ${i}`)]);
+    const visible = p => flat(p, shown);
+    const changed = [];
+    for (const p of after.policies) {
+      const was = old.get(p.id);
+      if (!was) continue;
+      const a = flat(was, oldNames), b = flat(p, newNames), display = visible(p);
+      const added = b.map((line, i) => (a.includes(line) ? null : display[i])).filter(Boolean);
+      const removed = a.filter(line => !b.includes(line)).map(line => (mask ? line.split(':')[0] + ': one entry' : line));
+      if (was.state !== p.state || added.length || removed.length || (was.name !== p.name)) {
+        changed.push({ policy: shown.policy(p), stateBefore: was.state, state: p.state, renamed: was.name !== p.name, added, removed });
+      }
+    }
+    const key = f => `${f.level}|${f.code}|${f.policyId || f.title.split(':')[0]}|${f.other ? f.other.id : ''}`;
+    // The old export is judged on its own date, so a deadline that passed since then counts as new.
+    const then = before.exportedAt ? new Date(before.exportedAt) : options.now;
+    const was = analyze(before, { ...options, now: then }).findings, is = analyze(after, options).findings;
+    const wasKeys = new Set(was.map(key)), isKeys = new Set(is.map(key));
+    return {
+      added: after.policies.filter(p => !old.has(p.id)).map(p => ({ policy: shown.policy(p), state: p.state, owner: p.owner, purpose: p.purpose })),
+      removed: before.policies.filter(p => !current.has(p.id)).map((p, i) => ({ policy: mask ? `Removed policy ${i + 1}` : p.name, state: p.state, purpose: p.purpose })),
+      changed, newFindings: is.filter(f => !wasKeys.has(key(f))), resolvedFindings: was.filter(f => !isKeys.has(key(f))).map(f => ({ level: f.level, code: f.code, title: f.other ? 'Same purpose as another policy' : f.title })),
+    };
+  }
+
+  function analyze(data, { emergency = [], now = new Date() } = {}) {
+    const options = { emergency, now };
+    return { coverage: coverage(data.policies), findings: findings(data, options), managed: managed(data, options) };
+  }
+
+  return { read, analyze, compare, namer, describe, commonExclusions, plural, LEVELS };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+// Writes a PowerPoint file from scratch: a ZIP of Open XML parts. No library, no network.
+const Pptx = (() => {
+  'use strict';
+  const EMU = 12700, W = 960, H = 540; // Slide size in points
+  const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const TREE = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  // Characters that XML 1.0 forbids are dropped, so an odd policy name cannot corrupt the file.
+  const xml = text => String(text).replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const e = points => Math.round(points * EMU);
+
+  /** lines: [{ text, size, color, bold }] */
+  function box(shape, id) {
+    const { x, y, w, h, fill, line, lines = [], anchor = 't', pad = 0, title } = shape;
+    const paint = fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : '<a:noFill/>';
+    const edge = line ? `<a:ln w="9525"><a:solidFill><a:srgbClr val="${line}"/></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
+    const paragraphs = lines.map(l => `<a:p><a:pPr><a:spcAft><a:spcPts val="${(l.gap === undefined ? 3 : l.gap) * 100}"/></a:spcAft></a:pPr><a:r><a:rPr lang="en-US" sz="${l.size * 100}"${l.bold ? ' b="1"' : ''} dirty="0"><a:solidFill><a:srgbClr val="${l.color || '1B2A41'}"/></a:solidFill></a:rPr><a:t>${xml(l.text)}</a:t></a:r></a:p>`).join('') || '<a:p><a:endParaRPr lang="en-US"/></a:p>';
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${title ? 'Title' : 'Text'} ${id}"/><p:cNvSpPr/><p:nvPr>${title ? '<p:ph type="title"/>' : ''}</p:nvPr></p:nvSpPr>` +
+      `<p:spPr><a:xfrm><a:off x="${e(x)}" y="${e(y)}"/><a:ext cx="${e(w)}" cy="${e(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${paint}${edge}</p:spPr>` +
+      `<p:txBody><a:bodyPr wrap="square" lIns="${e(pad)}" tIns="${e(pad)}" rIns="${e(pad)}" bIns="${e(pad)}" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`;
+  }
+
+  const rels = items => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${REL}${type}" Target="${target}"/>`).join('')}</Relationships>`;
+  const theme = () => {
+    const color = (name, value) => `<a:${name}><a:srgbClr val="${value}"/></a:${name}>`;
+    const fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>', font = '<a:latin typeface="Segoe UI"/><a:ea typeface=""/><a:cs typeface=""/>';
+    return `${HEAD}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Analyzer"><a:themeElements><a:clrScheme name="Analyzer">` +
+      color('dk1', '1B2A41') + color('lt1', 'FFFFFF') + color('dk2', '0B1322') + color('lt2', 'F3F6FA') + color('accent1', '0E7C6B') + color('accent2', '2F6FD6') + color('accent3', 'B4690E') + color('accent4', 'C0392B') + color('accent5', '5B6B82') + color('accent6', '3FD0B4') + color('hlink', '2F6FD6') + color('folHlink', '5B6B82') +
+      `</a:clrScheme><a:fontScheme name="Analyzer"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme><a:fmtScheme name="Analyzer"><a:fillStyleLst>${fill.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${`<a:ln w="9525">${fill}</a:ln>`.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${fill.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+  };
+
+  /** slides: [{ background, shapes: [...] }]. Returns the file as bytes. */
+  function write(slides) {
+    const parts = {}, type = 'application/vnd.openxmlformats-officedocument.presentationml.';
+    const numbers = slides.map((_, i) => i + 1);
+    parts['[Content_Types].xml'] = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="${type}presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${type}slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${type}slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${numbers.map(n => `<Override PartName="/ppt/slides/slide${n}.xml" ContentType="${type}slide+xml"/>`).join('')}</Types>`;
+    parts['_rels/.rels'] = rels([['officeDocument', 'ppt/presentation.xml']]);
+    parts['ppt/presentation.xml'] = `${HEAD}<p:presentation ${NS}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${numbers.map(n => `<p:sldId id="${255 + n}" r:id="rId${n + 1}"/>`).join('')}</p:sldIdLst><p:sldSz cx="${W * EMU}" cy="${H * EMU}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`;
+    parts['ppt/_rels/presentation.xml.rels'] = rels([['slideMaster', 'slideMasters/slideMaster1.xml'], ...numbers.map(n => ['slide', `slides/slide${n}.xml`]), ['theme', 'theme/theme1.xml']]);
+    parts['ppt/theme/theme1.xml'] = theme();
+    parts['ppt/slideMasters/slideMaster1.xml'] = `${HEAD}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${TREE}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`;
+    parts['ppt/slideMasters/_rels/slideMaster1.xml.rels'] = rels([['slideLayout', '../slideLayouts/slideLayout1.xml'], ['theme', '../theme/theme1.xml']]);
+    parts['ppt/slideLayouts/slideLayout1.xml'] = `${HEAD}<p:sldLayout ${NS} type="titleOnly"><p:cSld name="Title only"><p:spTree>${TREE}${box({ x: 40, y: 24, w: 880, h: 40, title: true }, 2)}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+    parts['ppt/slideLayouts/_rels/slideLayout1.xml.rels'] = rels([['slideMaster', '../slideMasters/slideMaster1.xml']]);
+    slides.forEach((slide, i) => {
+      const background = slide.background ? `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${slide.background}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>` : '';
+      parts[`ppt/slides/slide${i + 1}.xml`] = `${HEAD}<p:sld ${NS}><p:cSld>${background}<p:spTree>${TREE}${slide.shapes.map((s, n) => box(s, n + 2)).join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+      parts[`ppt/slides/_rels/slide${i + 1}.xml.rels`] = rels([['slideLayout', '../slideLayouts/slideLayout1.xml']]);
+    });
+    return zip(parts);
+  }
+
+  const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (const b of bytes) crc = TABLE[(crc ^ b) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  /** Uncompressed ZIP. */
+  function zip(files) {
+    const encoder = new TextEncoder(), chunks = [], directory = [];
+    let offset = 0;
+    const record = (signature, fields) => {
+      const bytes = new Uint8Array(4 + fields.reduce((n, [size]) => n + size, 0)), view = new DataView(bytes.buffer);
+      view.setUint32(0, signature, true);
+      let at = 4;
+      for (const [size, value] of fields) { if (size === 2) view.setUint16(at, value, true); else view.setUint32(at, value, true); at += size; }
+      return bytes;
+    };
+    for (const [name, text] of Object.entries(files)) {
+      const path = encoder.encode(name), data = encoder.encode(text), crc = crc32(data);
+      const common = [[2, 20], [2, 0x0800], [2, 0], [2, 0], [2, 0x21], [4, crc], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const local = record(0x04034B50, common);
+      directory.push(record(0x02014B50, [[2, 20], ...common, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]), path);
+      chunks.push(local, path, data);
+      offset += local.length + path.length + data.length;
+    }
+    const count = Object.keys(files).length, size = directory.reduce((n, c) => n + c.length, 0);
+    const all = [...chunks, ...directory, record(0x06054B50, [[2, 0], [2, 0], [2, count], [2, count], [4, size], [4, offset], [2, 0]])];
+    const out = new Uint8Array(all.reduce((n, c) => n + c.length, 0));
+    let at = 0;
+    for (const chunk of all) { out.set(chunk, at); at += chunk.length; }
+    return out;
+  }
+  return { write };
+})();
+if (typeof module !== 'undefined') module.exports = Pptx;
+
+// Turns results into a slide deck and a CSV file.
+const Reports = (() => {
+  'use strict';
+  const INK = '1B2A41', MUTED = '5B6B82', TEAL = '0E7C6B', AMBER = '9A5A0B', RED = 'B3261E', BLUE = '2459B0', LINE = 'D5DCE6', PANEL = 'F3F6FA';
+  const TONE = { 'In place': TEAL, On: TEAL, Partial: AMBER, 'Report-only': BLUE, Missing: RED, Off: MUTED, High: RED, Medium: AMBER, Low: BLUE, Info: MUTED };
+  const short = (text, max) => (text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text);
+  const date = value => new Date(value).toISOString().slice(0, 10);
+  const pages = (items, size) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
+  const some = (items, max, length) => [...items.slice(0, max).map(i => short(i, length)), ...(items.length > max ? [`+ ${items.length - max} more`] : [])];
+
+  function heading(title, note) {
+    return [
+      { x: 40, y: 26, w: 880, h: 36, title: true, anchor: 'ctr', lines: [{ text: short(title, 70), size: 24, bold: true, color: INK }] },
+      ...(note ? [{ x: 40, y: 64, w: 880, h: 22, lines: [{ text: note, size: 13, color: MUTED }] }] : []),
+    ];
+  }
+
+  /** rows: [[text, ...]]; columns: [{ title, x, w }] */
+  function table(columns, rows, top, height) {
+    const shapes = columns.map(c => ({ x: c.x, y: top, w: c.w, h: 20, lines: [{ text: c.title, size: 12, bold: true, color: MUTED }] }));
+    rows.forEach((row, r) => {
+      const y = top + 24 + r * height;
+      shapes.push({ x: 40, y, w: 880, h: 0.75, fill: LINE });
+      row.forEach((cell, i) => shapes.push({ x: columns[i].x, y: y + 5, w: columns[i].w - 10, h: height - 8, lines: [{ text: cell, size: 13, color: TONE[cell] || INK, bold: Boolean(TONE[cell]) || i === 0 }] }));
+    });
+    return shapes;
+  }
+
+  function deck(data, result, names, now) {
+    const count = state => data.policies.filter(p => p.state === state).length;
+    const inPlace = result.coverage.filter(c => c.status === 'In place').length, high = result.findings.filter(f => f.level === 'High').length;
+    const slides = [{ background: '0B1322', shapes: [
+      { x: 60, y: 150, w: 840, h: 60, title: true, anchor: 'b', lines: [{ text: 'Conditional Access review', size: 40, bold: true, color: 'FFFFFF' }] },
+      { x: 60, y: 218, w: 840, h: 30, lines: [{ text: `Policies exported ${data.exportedAt ? date(data.exportedAt) : 'on an unknown date'}. Report created ${date(now)}.`, size: 16, color: 'B8C6DA' }] },
+      ...[[data.policies.length, 'policies'], [count('On'), 'on'], [`${inPlace} of ${result.coverage.length}`, 'baseline goals in place'], [high, 'high findings']].map(([n, label], i) => (
+        { x: 60 + i * 210, y: 330, w: 200, h: 90, lines: [{ text: String(n), size: 32, bold: true, color: '3FD0B4', gap: 0 }, { text: label, size: 14, color: 'B8C6DA' }] })),
+    ] }];
+    slides.push({ shapes: [...heading('Baseline coverage', 'Only policies that are on count as protection.'),
+      ...table([{ title: 'Goal', x: 40, w: 330 }, { title: 'Status', x: 370, w: 120 }, { title: 'Why it matters', x: 490, w: 430 }], result.coverage.map(c => [c.title, c.status, c.why]), 98, 48)] });
+    pages(result.findings.filter(f => f.level !== 'Info'), 8).forEach((group, i, all) => slides.push({ shapes: [
+      ...heading('Findings' + (all.length > 1 ? ` (${i + 1} of ${all.length})` : ''), 'Most serious first.'),
+      ...table([{ title: 'Level', x: 40, w: 80 }, { title: 'Finding', x: 120, w: 330 }, { title: 'Policy', x: 450, w: 470 }], group.map(f => [f.level, short(f.title, 80), f.policy ? short(names.policy(f.policy), 110) : 'Whole tenant']), 98, 48)] }));
+    pages(result.managed, 7).forEach((group, i, all) => slides.push({ shapes: [
+      ...heading('Policies from Microsoft or a template' + (all.length > 1 ? ` (${i + 1} of ${all.length})` : ''), 'Dates are estimates: creation date plus 30 days. Check Message center.'),
+      ...table([{ title: 'Policy', x: 40, w: 330 }, { title: 'State', x: 370, w: 100 }, { title: 'Could turn on', x: 470, w: 110 }, { title: 'Next step', x: 580, w: 340 }],
+        group.map(m => [short(names.policy(m.policy), 75), m.policy.state, m.date ? date(m.date) : '-', m.next]), 98, 54)] }));
+    for (const p of data.policies) {
+      const own = result.findings.filter(f => f.policy === p && f.level !== 'Info');
+      slides.push({ shapes: [
+        ...heading(names.policy(p)),
+        { x: 40, y: 66, w: 880, h: 22, lines: [{ text: p.state, size: 14, bold: true, color: TONE[p.state] || INK }] },
+        ...Engine.describe(p, names).flatMap((part, i) => {
+          const x = 40 + i * 223;
+          return [{ x, y: 100, w: 211, h: 210, fill: PANEL, line: LINE, pad: 12, lines: [
+            { text: part.label, size: 13, bold: true, color: TEAL, gap: 6 }, ...some(part.items, 4, 62).map(text => ({ text, size: 15, bold: true })),
+            ...(part.except.length ? [{ text: 'Except', size: 13, bold: true, color: AMBER, gap: 2 }, ...some(part.except, 4, 46).map(text => ({ text, size: 13, color: AMBER }))] : [])] }];
+        }),
+        { x: 40, y: 326, w: 880, h: 180, lines: [{ text: own.length ? 'Findings' : 'No findings for this policy', size: 14, bold: true, color: own.length ? INK : MUTED, gap: 5 },
+          ...own.slice(0, 5).map(f => ({ text: `${f.level}: ${f.title}. ${f.action}`, size: 13, color: TONE[f.level] }))] },
+      ] });
+    }
+    return Pptx.write(slides);
+  }
+
+  /** Quotes every cell. A leading = + - or @ gets an apostrophe so a spreadsheet will not run it. */
+  function csv(result, names) {
+    const cell = value => { const text = String(value); return `"${(/^[\s]*[=+\-@]/.test(text) ? "'" + text : text).replace(/"/g, '""')}"`; };
+    const rows = result.findings.map(f => [f.level, f.code, f.policy ? names.policy(f.policy) : 'Whole tenant', f.other ? `Same purpose as "${names.policy(f.other)}"` : f.title, f.detail, f.action, f.url]);
+    return '\uFEFF' + [['Level', 'Code', 'Policy', 'Finding', 'Detail', 'Action', 'Guidance'], ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+  return { deck, csv };
+})();
+if (typeof module !== 'undefined') module.exports = Reports;
+
+const SAMPLE = {"schema":"conditional-access-export/1","exportedAt":"2026-12-30T09:00:00Z","tenantId":"90000000-0000-4000-8000-000000000001","policies":[{"id":"f0000000-0000-4000-8000-000000000001","displayName":"Require MFA for all users","state":"enabled","createdDateTime":"2025-03-10T09:00:00Z","modifiedDateTime":"2025-03-10T09:00:00Z","templateId":null,"conditions":{"users":{"includeUsers":["All"],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":["b0000000-0000-4000-8000-000000000002"],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"],"locations":{"includeLocations":["All"],"excludeLocations":["d0000000-0000-4000-8000-000000000001"]}},"grantControls":{"operator":"OR","builtInControls":["mfa"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000002","displayName":"Block legacy authentication","state":"enabled","createdDateTime":"2025-03-10T09:00:00Z","modifiedDateTime":"2025-03-10T09:00:00Z","templateId":null,"conditions":{"users":{"includeUsers":["All"],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["exchangeActiveSync","other"]},"grantControls":{"operator":"OR","builtInControls":["block"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000003","displayName":"Administrators need MFA","state":"enabled","createdDateTime":"2025-04-02T09:00:00Z","modifiedDateTime":"2025-04-02T09:00:00Z","templateId":null,"conditions":{"users":{"includeUsers":[],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":[],"includeRoles":["62e90394-69f5-4237-9190-012177145e10"],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000004","displayName":"Compliant device or MFA for Office 365","state":"enabled","createdDateTime":"2025-06-18T09:00:00Z","modifiedDateTime":"2025-06-18T09:00:00Z","templateId":null,"conditions":{"users":{"includeUsers":["All"],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":["b0000000-0000-4000-8000-000000000009"],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["Office365"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"]},"grantControls":{"operator":"OR","builtInControls":["compliantDevice","mfa"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000005","displayName":"Payroll: sign in again every hour","state":"enabled","createdDateTime":"2025-08-21T09:00:00Z","modifiedDateTime":"2025-08-21T09:00:00Z","templateId":null,"conditions":{"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["b0000000-0000-4000-8000-000000000001"],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["c0000000-0000-4000-8000-000000000001"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"]},"grantControls":null,"sessionControls":{"signInFrequency":{"isEnabled":true,"value":1,"type":"hours","frequencyInterval":"timeBased"}}},{"id":"f0000000-0000-4000-8000-000000000006","displayName":"Risky sign-ins need MFA","state":"enabledForReportingButNotEnforced","createdDateTime":"2026-08-01T09:00:00Z","modifiedDateTime":"2026-08-01T09:00:00Z","templateId":null,"conditions":{"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"],"signInRiskLevels":["high","medium"]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000007","displayName":"Protect security info registration","state":"disabled","createdDateTime":"2025-09-01T09:00:00Z","modifiedDateTime":"2025-09-01T09:00:00Z","templateId":"e0000000-0000-4000-8000-000000000001","conditions":{"users":{"includeUsers":["All"],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":[],"excludeApplications":[],"includeUserActions":["urn:user:registersecurityinfo"]},"clientAppTypes":["all"]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000008","displayName":"Microsoft-managed: Block device code flow","state":"enabledForReportingButNotEnforced","createdDateTime":"2026-11-12T09:00:00Z","modifiedDateTime":"2026-11-12T09:00:00Z","templateId":"e0000000-0000-4000-8000-000000000001","conditions":{"users":{"includeUsers":["All"],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":["b0000000-0000-4000-8000-000000000003"],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"],"authenticationFlows":{"transferMethods":"deviceCodeFlow"}},"grantControls":{"operator":"OR","builtInControls":["block"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000009","displayName":"Microsoft-managed: Block legacy authentication","state":"disabled","createdDateTime":"2026-09-01T09:00:00Z","modifiedDateTime":"2026-09-01T09:00:00Z","templateId":"e0000000-0000-4000-8000-000000000001","conditions":{"users":{"includeUsers":["All"],"excludeUsers":["a0000000-0000-4000-8000-000000000001"],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["exchangeActiveSync","other"]},"grantControls":{"operator":"OR","builtInControls":["block"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"f0000000-0000-4000-8000-000000000010","displayName":"Microsoft-managed: Multifactor authentication for all users","state":"enabledForReportingButNotEnforced","createdDateTime":"2026-12-18T09:00:00Z","modifiedDateTime":"2026-12-18T09:00:00Z","templateId":"e0000000-0000-4000-8000-000000000001","conditions":{"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"clientAppTypes":["all"]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"authenticationStrength":null,"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null}],"namedLocations":[{"id":"d0000000-0000-4000-8000-000000000001","displayName":"Head office","isTrusted":true}],"names":{"a0000000-0000-4000-8000-000000000001":{"name":"Emergency access 1","type":"user"},"b0000000-0000-4000-8000-000000000001":{"name":"Payroll team","type":"group"},"b0000000-0000-4000-8000-000000000002":{"name":"Service accounts","type":"group"},"b0000000-0000-4000-8000-000000000003":{"name":"Teams Rooms devices","type":"group"},"b0000000-0000-4000-8000-000000000009":{"missing":true},"c0000000-0000-4000-8000-000000000001":{"name":"Payroll","type":"application"},"62e90394-69f5-4237-9190-012177145e10":{"name":"Global Administrator","type":"role"}}};
+
+// Interface. All policy text is added with textContent, never as HTML.
+(() => {
+  'use strict';
+  const MAX_BYTES = 50 * 1024 * 1024;
+  const view = { data: null, tab: 'Overview', mask: false, emergency: new Set(), sample: false, level: 'All', search: '', open: '' };
+  const root = document.getElementById('app');
+  let result = null, names = null;
+
+  function h(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+      else if (key in node && key !== 'list') node[key] = value;
+      else if (value !== false && value !== null) node.setAttribute(key, value);
+    }
+    node.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
+    return node;
+  }
+  const slug = text => text.toLowerCase().replace(/[^a-z]+/g, '-');
+  const tag = text => h('span', { className: `tag ${slug(text)}` }, text);
+  const now = () => (view.sample ? new Date(view.data.exportedAt) : new Date());
+  const day = value => new Date(value).toISOString().slice(0, 10);
+  const guide = url => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Microsoft guidance');
+  const titleOf = f => (f.other ? `Same purpose as "${names.policy(f.other)}"` : f.title);
+
+  async function open(file) {
+    const status = document.getElementById('status');
+    try {
+      if (file.size > MAX_BYTES) throw new Error('This file is larger than 50 MB.');
+      let json;
+      try { json = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); } catch { throw new Error('This file is not valid JSON.'); }
+      load(json, false);
+    } catch (error) { if (status) status.textContent = error.message; else alertBar(error.message); }
+  }
+  function load(json, sample) {
+    const data = Engine.read(json);
+    Object.assign(view, { data, sample, tab: 'Overview', emergency: new Set(), level: 'All', search: '', open: '' });
+    update();
+  }
+  function alertBar(text) { const bar = h('p', { className: 'alert', role: 'alert' }, text); root.prepend(bar); setTimeout(() => bar.remove(), 6000); }
+  function update(focus) {
+    names = Engine.namer(view.data, view.mask);
+    result = Engine.analyze(view.data, { emergency: [...view.emergency], now: now() });
+    render(focus);
+  }
+  function save(name, content, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    h('a', { href: url, download: name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  const filePicker = (id, label, className) => h('span', {},
+    h('input', { type: 'file', id, accept: '.json,application/json', className: 'hidden-input', onchange: e => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ''; } }),
+    h('label', { htmlFor: id, className }, label));
+
+  // ---------- Screens ----------
+
+  function start() {
+    root.replaceChildren(h('main', { className: 'start' },
+      h('p', { className: 'brand' }, 'Conditional Access Analyzer'),
+      h('h1', {}, 'See what your policies really protect'),
+      h('p', { className: 'lead' }, 'Open an export to check coverage, exclusions and the policies Microsoft added. The file is read on this computer and is not uploaded.'),
+      h('div', { className: 'drop' },
+        filePicker('first-file', 'Open policy export', 'button primary'),
+        h('button', { type: 'button', className: 'button', onclick: () => load(SAMPLE, true) }, 'Try sample data'),
+        h('p', { className: 'muted' }, 'You can also drop a file here.')),
+      h('p', { id: 'status', className: 'error', role: 'alert' }),
+      h('p', { className: 'muted' }, 'Create the export with ', h('code', {}, 'Export-ConditionalAccess.ps1'), '.')));
+  }
+
+  function render(focus) {
+    const tabs = { Overview: overview, Findings: findings, Policies: policies, 'Microsoft-managed': managed };
+    const important = result.findings.filter(f => f.level !== 'Info').length;
+    const counts = { Findings: important, Policies: view.data.policies.length, 'Microsoft-managed': result.managed.length };
+    root.replaceChildren(
+      h('header', {},
+        h('div', { className: 'bar' },
+          h('div', {}, h('strong', {}, 'Conditional Access Analyzer'),
+            h('p', { className: 'muted' }, view.sample ? 'Sample data. Everything here is made up.' : `Exported ${view.data.exportedAt ? day(view.data.exportedAt) : 'on an unknown date'}`)),
+          h('div', { className: 'tools' },
+            h('label', { className: 'check' }, h('input', { type: 'checkbox', id: 'mask', checked: view.mask, onchange: e => { view.mask = e.target.checked; update('mask'); } }), 'Hide names'),
+            h('button', { type: 'button', className: 'button', onclick: () => save(`conditional-access-${day(now())}.csv`, Reports.csv(result, names), 'text/csv') }, 'Save CSV'),
+            h('button', { type: 'button', className: 'button primary', onclick: () => save(`conditional-access-${day(now())}.pptx`, Reports.deck(view.data, result, names, now()), 'application/vnd.openxmlformats-officedocument.presentationml.presentation') }, 'Save PowerPoint'),
+            filePicker('next-file', 'Open another', 'button'))),
+        h('nav', { 'aria-label': 'Sections' }, Object.keys(tabs).map(name => h('button', {
+          type: 'button', id: `tab-${slug(name)}`, 'aria-current': view.tab === name ? 'page' : null,
+          onclick: () => { view.tab = name; view.open = ''; render(`tab-${slug(name)}`); window.scrollTo(0, 0); },
+        }, name, counts[name] === undefined ? null : h('span', { className: 'count' }, String(counts[name])))))),
+      h('main', {}, tabs[view.tab]()));
+    if (focus && document.getElementById(focus)) document.getElementById(focus).focus({ preventScroll: true });
+  }
+
+  function overview() {
+    const of = state => view.data.policies.filter(p => p.state === state).length;
+    const done = result.coverage.filter(c => c.status === 'In place').length;
+    const candidates = Engine.commonExclusions(view.data).slice(0, 8);
+    return [
+      h('section', { className: 'summary' },
+        h('h1', {}, `${done} of ${result.coverage.length} baseline goals are in place`),
+        h('p', { className: 'lead' }, `${Engine.plural(view.data.policies.length, 'policy', 'policies')}: ${of('On')} on, ${of('Report-only')} report-only, ${of('Off')} off. Only policies that are on count as protection.`)),
+      h('section', { className: 'panel' }, h('h2', {}, 'Which accounts are your emergency access?'),
+        h('p', { className: 'muted' }, candidates.length ? 'These are the users and groups your policies exclude most. Select yours to check every policy.' : 'No policy excludes a user or group.'),
+        h('div', { className: 'choices' }, candidates.map((c, i) => h('label', { className: 'check' },
+          h('input', { type: 'checkbox', id: `emergency-${i}`, checked: view.emergency.has(c.id), onchange: e => { view.emergency[e.target.checked ? 'add' : 'delete'](c.id); update(`emergency-${i}`); } }),
+          h('span', {}, names.ref(c.id, c.kind), h('small', {}, `${c.kind}, excluded ${c.count} times`.replace('1 times', 'once'))))))),
+      h('section', {}, h('h2', {}, 'Baseline coverage'), h('div', { className: 'goals' }, result.coverage.map(goal => h('article', { className: `goal ${slug(goal.status)}` },
+        tag(goal.status), h('h3', {}, goal.title), h('p', {}, goal.why),
+        goal.matches.length ? h('ul', {}, goal.matches.map(m => h('li', {}, policyLink(m.policy), ` (${[m.policy.state.toLowerCase(), ...m.limits].join('; ')})`))) : h('p', { className: 'muted' }, 'No policy found.'),
+        h('p', { className: 'foot' }, guide(goal.url), goal.license ? ` Needs ${goal.license}` : ''))))),
+      h('section', {}, h('h2', {}, 'Fix first'), h('div', { className: 'stack' }, result.findings.slice(0, 5).map(finding)),
+        h('button', { type: 'button', className: 'button', onclick: () => { view.tab = 'Findings'; render('tab-findings'); window.scrollTo(0, 0); } }, 'See all findings')),
+    ];
+  }
+
+  function policyLink(p) {
+    return h('button', { type: 'button', className: 'link', onclick: () => { view.tab = 'Policies'; view.search = ''; view.open = p.id; render(); const card = document.getElementById(`policy-${p.id}`); if (card) { card.scrollIntoView({ block: 'center' }); card.focus({ preventScroll: true }); } } }, names.policy(p));
+  }
+  function finding(f) {
+    return h('article', { className: 'finding' }, tag(f.level), h('div', {}, h('h3', {}, titleOf(f)),
+      h('p', { className: 'where' }, f.policy ? policyLink(f.policy) : 'Whole tenant'), h('p', {}, f.detail),
+      h('p', {}, h('strong', {}, 'Do this: '), f.action, ' ', guide(f.url))));
+  }
+  function findings() {
+    const shown = result.findings.filter(f => view.level === 'All' || f.level === view.level);
+    return [h('h1', {}, 'Findings'),
+      h('div', { className: 'filters', role: 'group', 'aria-label': 'Filter by level' }, ['All', ...Engine.LEVELS].map(level => h('button', {
+        type: 'button', id: `level-${level}`, className: 'chip', 'aria-pressed': String(view.level === level), onclick: () => { view.level = level; render(`level-${level}`); },
+      }, `${level} ${level === 'All' ? result.findings.length : result.findings.filter(f => f.level === level).length}`))),
+      h('div', { className: 'stack' }, shown.length ? shown.map(finding) : h('p', { className: 'muted' }, 'Nothing at this level.'))];
+  }
+
+  function policies() {
+    const cards = h('div', { className: 'stack' });
+    const fill = () => {
+      const wanted = view.search.trim().toLowerCase();
+      const found = view.data.policies.filter(p => !wanted || `${names.policy(p)} ${JSON.stringify(Engine.describe(p, names))}`.toLowerCase().includes(wanted));
+      cards.replaceChildren(...(found.length ? found.map(policyCard) : [h('p', { className: 'muted' }, 'No policy matches.')]));
+    };
+    fill();
+    return [h('h1', {}, 'Policies'), h('label', { className: 'search' }, 'Search names, users, resources or controls',
+      h('input', { type: 'search', value: view.search, oninput: e => { view.search = e.target.value; fill(); } })), cards];
+  }
+  function policyCard(p) {
+    const own = result.findings.filter(f => f.policy === p);
+    return h('article', { className: `policy${view.open === p.id ? ' marked' : ''}`, id: `policy-${p.id}`, tabIndex: -1 },
+      h('div', { className: 'title' }, h('h2', {}, names.policy(p)), tag(p.state), p.owner === 'You' ? null : h('span', { className: 'muted' }, p.owner === 'Microsoft' ? 'Created by Microsoft' : 'Made from a template')),
+      h('div', { className: 'sentence' }, Engine.describe(p, names).map(part => h('div', { className: `part ${slug(part.label)}` }, h('h3', {}, part.label),
+        part.items.map(item => h('p', { className: 'item' }, item)),
+        part.except.length ? h('div', { className: 'except' }, h('h4', {}, 'Except'), part.except.map(item => h('p', {}, item))) : null))),
+      own.length ? h('ul', { className: 'notes' }, own.map(f => h('li', {}, tag(f.level), ` ${titleOf(f)}`))) : null);
+  }
+
+  function managed() {
+    const mine = result.managed.filter(m => m.policy.owner === 'Microsoft').sort((a, b) => (a.days ?? 1e9) - (b.days ?? 1e9));
+    const templates = result.managed.filter(m => m.policy.owner === 'Template');
+    const card = m => h('article', { className: 'managed' },
+      h('div', { className: `clock${m.days !== null && m.days <= 0 ? ' due' : ''}` }, m.date
+        ? [h('strong', {}, m.days <= 0 ? 'Any time' : Engine.plural(m.days, 'day')), h('span', {}, `estimated ${day(m.date)}`)]
+        : [h('strong', {}, m.policy.state), h('span', {}, m.policy.owner === 'Microsoft' ? 'no countdown' : 'check the owner')]),
+      h('div', {}, h('h3', {}, policyLink(m.policy)), h('p', {}, h('strong', {}, 'Next: '), m.next),
+        h('dl', {}, h('dt', {}, 'State'), h('dd', {}, tag(m.policy.state)), h('dt', {}, 'Emergency access excluded'), h('dd', {}, m.safe),
+          h('dt', {}, 'Similar policies'), h('dd', {}, m.similar.length ? m.similar.map((s, i) => [i ? ', ' : '', policyLink(s), ` (${s.state.toLowerCase()})`]) : 'None found'))));
+    return [h('h1', {}, 'Microsoft-managed policies'),
+      h('p', { className: 'lead' }, 'Microsoft adds these in report-only mode and turns them on later if you do nothing. The dates below are estimates: creation date plus 30 days. Message center has the real date.'),
+      h('p', {}, guide('https://learn.microsoft.com/entra/identity/conditional-access/managed-policies')),
+      h('div', { className: 'stack' }, mine.length ? mine.map(card) : h('p', { className: 'muted' }, 'No policy name starts with "Microsoft-managed:".')),
+      templates.length ? [h('h2', {}, 'Made from a template'), h('p', { className: 'muted' }, 'Your team or Baseline security mode may have created these. The "Created by" column in the Entra admin center tells you which.'), h('div', { className: 'stack' }, templates.map(card))] : null];
+  }
+
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
+  start();
+})();
+</script>
+</body>
+</html>
