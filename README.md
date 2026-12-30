@@ -1,134 +1,84 @@
 # Conditional Access Analyzer
 
-A Microsoft Entra ID Conditional Access policy visualization and analysis tool built with Next.js, TypeScript, and Microsoft Graph API.
+[![Test](https://github.com/dareogunewu/conditional-access-analyzer/actions/workflows/test.yml/badge.svg)](https://github.com/dareogunewu/conditional-access-analyzer/actions/workflows/test.yml)
 
-## Features
+Review your Microsoft Entra Conditional Access policies on your own computer, without giving your policy data to a hosted website.
 
-- **Authentication**: Secure login with Microsoft Entra ID using MSAL
-- **Policy Visualization**: View all conditional access policies in a clean, card-based interface
-- **Analytics Dashboard**: Get insights into policy distribution, states, and common conditions
-- **Reporting**: Generate security reports and export policy data to CSV
-- **Real-time Data**: Direct integration with Microsoft Graph API for up-to-date information
+This project builds a localhost-only copy of [Policy Analyzer](https://github.com/Jhope188/ca-policy-analyzer) by Jon Hope. It also adds a report and a guide for the **Microsoft-managed policies** that Microsoft creates in tenants.
 
-## Prerequisites
+![Policy Analyzer dashboard with sample data](docs/images/dashboard.png)
 
-- Node.js 16+ and npm
-- Microsoft Entra ID tenant with appropriate permissions
-- App Registration in Microsoft Entra ID
+*Policy Analyzer running locally with the made-up sample tenant from its own repository.*
 
-## Live Demo
+## How it works
 
-🚀 **Live Application:** https://conditional-access-analyzer-1zckaor8d-dareogunewus-projects.vercel.app
+[![Architecture: code comes in once and tenant data stays on the workstation](docs/images/architecture.svg)](docs/architecture.md)
 
-## Setup
+The [architecture guide](docs/architecture.md) covers the trust zones, threat model, tested controls and known limits.
 
-### 1. Clone and Install Dependencies
+## What you get
 
-```bash
-git clone <repository-url>
+- **Findings and scores** for your policies: risky exclusions, known bypasses, CIS alignment and baseline gaps
+- **Reports** in JSON, Excel and PowerPoint, created in your browser
+- **A Microsoft-managed policy report** showing state, estimated enable date, emergency access exclusions and possible overlap
+- **Blocked connections:** the page can connect only to your own computer. The [test results](docs/architecture.md#evidence-trying-to-get-data-out) include the one known gap
+
+## Quick start
+
+**1. Build the app** on a machine with internet access, PowerShell 7, Git and Node.js 22 or later. No tenant data is needed here.
+
+```powershell
+git clone https://github.com/dareogunewu/conditional-access-analyzer
 cd conditional-access-analyzer
-npm install
+./scripts/Build-LocalPolicyAnalyzer.ps1
 ```
 
-### 2. Configure Microsoft Entra ID App Registration
+**2. Export your policies** on your work machine. Copy the `PolicyAnalyzer-Local` folder there first if you built it elsewhere.
 
-1. Go to [Microsoft Entra Admin Center](https://entra.microsoft.com)
-2. Navigate to **App registrations** → **New registration**
-3. Configure:
-   - Name: "Conditional Access Analyzer"
-   - Redirect URI: `http://localhost:3000` (Web)
-4. After creation, note the **Application (client) ID**
-5. Go to **API permissions** → **Add a permission** → **Microsoft Graph** → **Delegated permissions**
-6. Add these permissions:
-   - `Policy.Read.All`
-   - `Policy.ReadWrite.ConditionalAccess`
-   - `Directory.Read.All`
-7. Grant admin consent for your organization
-
-### 3. Environment Configuration
-
-```bash
-cp .env.local.example .env.local
+```powershell
+cd PolicyAnalyzer-Local
+Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
+./ca-offline-export.ps1
 ```
 
-Edit `.env.local` with your values:
-```
-NEXT_PUBLIC_AZURE_CLIENT_ID=your-client-id-here
-NEXT_PUBLIC_REDIRECT_URI=http://localhost:3000
-```
+**3. Analyze them.** Start the app, choose **Upload export**, and pick `ca-offline-export.json`. The browser reads the file from disk; it isn't sent anywhere.
 
-### 4. Run the Application
-
-```bash
-npm run dev
+```powershell
+./Start-PolicyAnalyzer.ps1
 ```
 
-Visit `http://localhost:3000` and sign in with your Microsoft account.
+**4. Check your Microsoft-managed policies.**
 
-## Usage
-
-1. **Sign In**: Click "Sign in with Microsoft" and authenticate with your Entra ID account
-2. **View Policies**: Browse all conditional access policies on the main dashboard
-3. **Analytics**: Switch to the Analytics tab for policy insights and statistics
-4. **Reports**: Generate security reports and export data via the Reports tab
-5. **Search**: Use the search bar to filter policies by name
-
-## Architecture
-
-```
-src/
-├── components/          # React components
-│   ├── LoginButton.tsx     # Authentication component
-│   ├── PolicyCard.tsx      # Policy display component
-│   ├── PolicyAnalytics.tsx # Analytics dashboard
-│   └── PolicyReports.tsx   # Reporting interface
-├── hooks/              # Custom React hooks
-│   └── useConditionalAccess.ts  # Graph API integration
-├── lib/               # Utility libraries
-│   ├── msalConfig.ts      # MSAL configuration
-│   └── graphClient.ts     # Microsoft Graph client
-├── pages/             # Next.js pages
-│   ├── _app.tsx          # App root with MSAL provider
-│   └── index.tsx         # Main application page
-├── types/             # TypeScript definitions
-│   └── conditionalAccess.ts  # Policy type definitions
-└── styles/            # CSS styles
-    └── globals.css       # Global styles with Tailwind
+```powershell
+./Get-ManagedPolicyReport.ps1 -Path ./ca-offline-export.json -EmergencyAccessId <object-id> | Format-List
 ```
 
-## Security Considerations
+See the [setup guide](docs/setup.md) for permissions, options and troubleshooting.
 
-- Uses MSAL for secure authentication with Microsoft Entra ID
-- Implements proper OAuth 2.0 flows with PKCE
-- Requires appropriate Graph API permissions
-- All API calls are made client-side with user tokens
-- No sensitive data is stored locally
+## Documentation
 
-## Contributing
+| Guide | What it covers |
+|---|---|
+| [Setup](docs/setup.md) | Requirements, permissions, options and common problems |
+| [Architecture](docs/architecture.md) | Trust zones, data flow, threat model, tested controls and design decisions |
+| [Microsoft-managed policies](docs/microsoft-managed-policies.md) | What they are and how to handle them safely |
+| [Security](SECURITY.md) | Handling exports and reporting a problem |
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+## Good to know
 
-## Deployment
+- The export script signs in to **your own tenant** through Microsoft Graph with read-only permissions. That is the only step that uses tenant data over the network.
+- **Connect tenant** and GitHub template import are visible in the app but don't work in this build, on purpose.
+- Don't use the app's **MCP** page with real data unless your organization allows it. It connects the analyzer to an AI client.
+- Results support a review; they don't replace one. Test policy changes in report-only mode.
 
-This project is deployed on Vercel. To deploy your own instance:
+## Also in this repository
 
-1. Fork this repository
-2. Connect your GitHub account to Vercel
-3. Import the project in Vercel dashboard
-4. Configure environment variables in Vercel:
-   - `NEXT_PUBLIC_AZURE_CLIENT_ID`
-   - `NEXT_PUBLIC_REDIRECT_URI` (use your Vercel domain)
-5. Deploy!
+`Get-AzureADRoleAssignments.ps1` is a separate, older script that reports directory role assignments. It isn't part of the local analyzer or its tests beyond a syntax check.
 
-Alternatively, use the Vercel CLI:
-```bash
-vercel --prod
-```
+The earlier web app and PowerPoint scripts were replaced by this version. They remain in the [commit history](https://github.com/dareogunewu/conditional-access-analyzer/commits/main).
 
-## License
+## Credits and license
 
-MIT License - see LICENSE file for details
+Policy Analyzer is by [Jon Hope](https://conditionalaccess.tech/) and its contributors. Its README states the MIT license. This repository doesn't contain its source code: the build script downloads one pinned version and changes one line, the list of allowed connections.
+
+The scripts and documentation here are under the [MIT license](LICENSE). This is an independent project, not affiliated with or endorsed by Microsoft or the Policy Analyzer authors.

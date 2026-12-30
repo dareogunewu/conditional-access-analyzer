@@ -1,2 +1,15 @@
-.vercel
-node_modules
+# Tenant data: never commit these
+ca-offline-export*.json
+ca-analysis-*
+*.pptx
+*.xlsx
+*.csv
+
+# Build output
+PolicyAnalyzer-Local/
+node_modules/
+
+# Environment files
+.env
+.env.local
+__pycache__/
