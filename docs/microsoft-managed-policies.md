@@ -40,21 +40,18 @@ Some policies can be enabled sooner than 30 days. The dates that count are in th
 
 **In the Entra admin center:** go to **Entra ID > Conditional Access > Policies** and look for **Microsoft** in the **Created by** column.
 
-**From your offline export:**
+**In the analyzer:** open your export and choose **Microsoft-managed**. Select your emergency access accounts on the Overview page first, so each policy can be checked.
 
-```powershell
-./Get-ManagedPolicyReport.ps1 -Path ./ca-offline-export.json -EmergencyAccessId <object-id> | Format-List
-```
+![Microsoft-managed policies with sample data](images/managed.png)
 
-| Field | Meaning |
+| Shown | Meaning |
 |---|---|
-| `Kind` | `Managed` means the name starts with `Microsoft-managed:`. `Check` means it came from a template, so confirm who created it |
-| `EarliestAutoEnable` | Creation date plus 30 days. **An estimate, not Microsoft's schedule** |
-| `EmergencyAccessExcluded` | Whether every ID you listed is excluded directly. If you exclude a group, list the group's ID |
-| `PossibleOverlap` | Other policies with a similar purpose. Compare their scope before you act |
-| `NextStep` | A prompt for your review, not a decision |
+| Days, or **Any time** | Creation date plus 30 days. **An estimate, not Microsoft's schedule** |
+| Emergency access excluded | Whether every account or group you selected is excluded directly |
+| Similar policies | Other policies with the same purpose. Compare their scope before you act |
+| Made from a template | Your team or Baseline security mode may have created it. Check **Created by** |
 
-**In Policy Analyzer:** the Findings tab lists managed policies it detects. Be careful with **Hide Microsoft** on the Policies tab: it also hides policies your team created from a template, because it relies on the template ID.
+**With an agent:** it can call `list_managed_policies` and warn you before a date passes. See the [agent guide](agent.md).
 
 ## Step 2: Protect emergency access
 

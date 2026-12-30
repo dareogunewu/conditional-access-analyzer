@@ -2,83 +2,70 @@
 
 [![Test](https://github.com/dareogunewu/conditional-access-analyzer/actions/workflows/test.yml/badge.svg)](https://github.com/dareogunewu/conditional-access-analyzer/actions/workflows/test.yml)
 
-Review your Microsoft Entra Conditional Access policies on your own computer, without giving your policy data to a hosted website.
+See what your Microsoft Entra Conditional Access policies really protect, without sending them to anyone's website.
 
-This project builds a localhost-only copy of [Policy Analyzer](https://github.com/Jhope188/ca-policy-analyzer) by Jon Hope. It also adds a report and a guide for the **Microsoft-managed policies** that Microsoft creates in tenants.
+- **For people:** one HTML file. No install, no server, no sign-in.
+- **For AI agents:** a local MCP server with six read-only tools. Names are hidden by default.
+- **For pipelines:** a command line that reports what changed and sets an exit code.
 
-![Policy Analyzer dashboard with sample data](docs/images/dashboard.png)
+All three use the same analysis engine. It has no third-party code.
 
-*Policy Analyzer running locally with the made-up sample tenant from its own repository.*
-
-## How it works
-
-[![Architecture: code comes in once and tenant data stays on the workstation](docs/images/architecture.svg)](docs/architecture.md)
-
-The [architecture guide](docs/architecture.md) covers the trust zones, threat model, tested controls and known limits.
-
-## What you get
-
-- **Findings and scores** for your policies: risky exclusions, known bypasses, CIS alignment and baseline gaps
-- **Reports** in JSON, Excel and PowerPoint, created in your browser
-- **A Microsoft-managed policy report** showing state, estimated enable date, emergency access exclusions and possible overlap
-- **Blocked connections:** the page can connect only to your own computer. The [test results](docs/architecture.md#evidence-trying-to-get-data-out) include the one known gap
+![The overview page with sample data](docs/images/overview.png)
 
 ## Quick start
 
-**1. Build the app** on a machine with internet access, PowerShell 7, Git and Node.js 22 or later. No tenant data is needed here.
+You need PowerShell 7 for the export. Try the app first without it: open `ConditionalAccessAnalyzer.html` and choose **Try sample data**.
 
 ```powershell
 git clone https://github.com/dareogunewu/conditional-access-analyzer
 cd conditional-access-analyzer
-./scripts/Build-LocalPolicyAnalyzer.ps1
-```
-
-**2. Export your policies** on your work machine. Copy the `PolicyAnalyzer-Local` folder there first if you built it elsewhere.
-
-```powershell
-cd PolicyAnalyzer-Local
 Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
-./ca-offline-export.ps1
+./Export-ConditionalAccess.ps1
 ```
 
-**3. Analyze them.** Start the app, choose **Upload export**, and pick `ca-offline-export.json`. The browser reads the file from disk; it isn't sent anywhere.
+Then open `ConditionalAccessAnalyzer.html` and choose **Open policy export**. The browser reads the file from your disk; it isn't uploaded.
 
-```powershell
-./Start-PolicyAnalyzer.ps1
+## What it checks
+
+- **Coverage of eight baseline goals**, such as MFA for all users and blocked legacy authentication. Report-only policies never count as protection.
+- **Risky exceptions:** excluded admin roles, locations and resources, or missing emergency access.
+- **Policies that look like protection but aren't:** empty scope, old report-only policies, and MFA that is only one of several options.
+- **Microsoft-managed policies:** when they could turn on, which of your policies are similar, and what to do next.
+
+Results are shown as goals and evidence. There is no made-up score. See [every check](docs/checks.md).
+
+**Reports:** PowerPoint with one slide per policy, and CSV. Turn on **Hide names** before you share either one.
+
+## Use it with an AI agent
+
+```mermaid
+flowchart LR
+    export["Scheduled export"] --> engine["Analysis engine"] --> agent["AI agent explains<br/>and recommends"] --> person{"A person<br/>decides"} --> entra["Change made<br/>in Entra"]
+    entra -.-> export
 ```
 
-**4. Check your Microsoft-managed policies.**
-
-```powershell
-./Get-ManagedPolicyReport.ps1 -Path ./ca-offline-export.json -EmergencyAccessId <object-id> | Format-List
-```
-
-See the [setup guide](docs/setup.md) for permissions, options and troubleshooting.
+The agent can investigate, compare and recommend. It can't change a policy, because no tool or permission for that exists here. See the [agent guide](docs/agent.md).
 
 ## Documentation
 
 | Guide | What it covers |
 |---|---|
-| [Setup](docs/setup.md) | Requirements, permissions, options and common problems |
-| [Architecture](docs/architecture.md) | Trust zones, data flow, threat model, tested controls and design decisions |
-| [Microsoft-managed policies](docs/microsoft-managed-policies.md) | What they are and how to handle them safely |
-| [Security](SECURITY.md) | Handling exports and reporting a problem |
+| [Architecture](docs/architecture.md) | Design, data flow, controls, threat model and decisions |
+| [AI agents and automation](docs/agent.md) | MCP setup, scheduled reviews and guardrails |
+| [Microsoft-managed policies](docs/microsoft-managed-policies.md) | How to handle the policies Microsoft adds to your tenant |
+| [Checks](docs/checks.md) | What each check means and its limits |
+| [Security](SECURITY.md) | Protecting exports and reporting a problem |
 
-## Good to know
+## Limits
 
-- The export script signs in to **your own tenant** through Microsoft Graph with read-only permissions. That is the only step that uses tenant data over the network.
-- **Connect tenant** and GitHub template import are visible in the app but don't work in this build, on purpose.
-- Don't use the app's **MCP** page with real data unless your organization allows it. It connects the analyzer to an AI client.
-- Results support a review; they don't replace one. Test policy changes in report-only mode.
+- It reads configuration, not sign-in logs. It can't tell you who was affected.
+- It doesn't look inside groups, so it can't confirm that an excluded group has the right members.
+- Results support a review; they don't replace one. Test changes in report-only mode.
 
-## Also in this repository
+## Also here
 
-`Get-AzureADRoleAssignments.ps1` is a separate, older script that reports directory role assignments. It isn't part of the local analyzer or its tests beyond a syntax check.
+`Get-AzureADRoleAssignments.ps1` is a separate script that reports directory role assignments.
 
-The earlier web app and PowerPoint scripts were replaced by this version. They remain in the [commit history](https://github.com/dareogunewu/conditional-access-analyzer/commits/main).
+## License
 
-## Credits and license
-
-Policy Analyzer is by [Jon Hope](https://conditionalaccess.tech/) and its contributors. Its README states the MIT license. This repository doesn't contain its source code: the build script downloads one pinned version and changes one line, the list of allowed connections.
-
-The scripts and documentation here are under the [MIT license](LICENSE). This is an independent project, not affiliated with or endorsed by Microsoft or the Policy Analyzer authors.
+[MIT](LICENSE). An independent project, not affiliated with or endorsed by Microsoft.

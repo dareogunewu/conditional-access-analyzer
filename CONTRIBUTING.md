@@ -1,6 +1,15 @@
 # Contributing
 
-1. Open an issue that describes the problem or idea. Use made-up data only.
-2. Keep the project local-first: no telemetry, no hosted service, and no Graph write permissions.
-3. Run `./tests/Test-Repo.ps1` in PowerShell 7.
-4. For changes to the Microsoft-managed policy guide, link the Microsoft Learn page and update the date checked.
+Keep these promises: read-only, local, no third-party packages, and names hidden from AI by default.
+
+1. Change files in `src/`, then run `node build.js`. Don't edit `ConditionalAccessAnalyzer.html` by hand.
+2. Add a test for any new check, and describe it in `docs/checks.md` with a Microsoft Learn link.
+3. Run the tests:
+
+```shell
+node build.js --check
+node --test tests/*.test.js
+pwsh ./tests/Test-Scripts.ps1
+```
+
+`python tests/test_egress.py` needs Playwright. Use made-up data only; `node tests/make-sample.js` writes the sample file.

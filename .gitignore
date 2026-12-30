@@ -1,15 +1,13 @@
 # Tenant data: never commit these
-ca-offline-export*.json
-ca-analysis-*
-*.pptx
-*.xlsx
-*.csv
+conditional-access-export*.json
+conditional-access-*.csv
+conditional-access-*.pptx
+review-*.json
+review-*.csv
+review-*.pptx
 
-# Build output
-PolicyAnalyzer-Local/
-node_modules/
-
-# Environment files
 .env
 .env.local
+.vercel
+node_modules/
 __pycache__/
