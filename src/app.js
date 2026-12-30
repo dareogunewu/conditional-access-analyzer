@@ -24,6 +24,7 @@
   const titleOf = f => (f.other ? `Same purpose as "${names.policy(f.other)}"` : f.title);
 
   async function open(file) {
+    if (DEMO) return; // The website never reads anyone's file.
     const status = document.getElementById('status');
     try {
       if (file.size > MAX_BYTES) throw new Error('This file is larger than 50 MB.');
@@ -75,12 +76,12 @@
       h('header', {},
         h('div', { className: 'bar' },
           h('div', {}, h('strong', {}, 'Conditional Access Analyzer'),
-            h('p', { className: 'muted' }, view.sample ? 'Sample data. Everything here is made up.' : `Exported ${view.data.exportedAt ? day(view.data.exportedAt) : 'on an unknown date'}`)),
+            h('p', { className: 'muted' }, view.sample ? DEMO ? 'Demo with made-up data. It cannot open your files.' : 'Sample data. Everything here is made up.' : `Exported ${view.data.exportedAt ? day(view.data.exportedAt) : 'on an unknown date'}`)),
           h('div', { className: 'tools' },
             h('label', { className: 'check' }, h('input', { type: 'checkbox', id: 'mask', checked: view.mask, onchange: e => { view.mask = e.target.checked; update('mask'); } }), 'Hide names'),
             h('button', { type: 'button', className: 'button', onclick: () => save(`conditional-access-${day(now())}.csv`, Reports.csv(result, names), 'text/csv') }, 'Save CSV'),
             h('button', { type: 'button', className: 'button primary', onclick: () => save(`conditional-access-${day(now())}.pptx`, Reports.deck(view.data, result, names, now()), 'application/vnd.openxmlformats-officedocument.presentationml.presentation') }, 'Save PowerPoint'),
-            filePicker('next-file', 'Open another', 'button'))),
+            DEMO ? h('a', { href: '/', className: 'button' }, 'Get the analyzer') : filePicker('next-file', 'Open another', 'button'))),
         h('nav', { 'aria-label': 'Sections' }, Object.keys(tabs).map(name => h('button', {
           type: 'button', id: `tab-${slug(name)}`, 'aria-current': view.tab === name ? 'page' : null,
           onclick: () => { view.tab = name; view.open = ''; render(`tab-${slug(name)}`); window.scrollTo(0, 0); },
@@ -168,5 +169,5 @@
 
   document.addEventListener('dragover', e => e.preventDefault());
   document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
-  start();
+  if (DEMO) load(SAMPLE, true); else start();
 })();

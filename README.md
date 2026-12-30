@@ -12,6 +12,8 @@ All three use the same analysis engine. It has no third-party code.
 
 ![The overview page with sample data](docs/images/overview.png)
 
+**[See the live demo](https://conditional-access-analyzer.vercel.app/demo)** with made-up data. To check your own policies, download it. The website can't open your files.
+
 ## Quick start
 
 You need PowerShell 7 for the export. Try the app first without it: open `ConditionalAccessAnalyzer.html` and choose **Try sample data**.
