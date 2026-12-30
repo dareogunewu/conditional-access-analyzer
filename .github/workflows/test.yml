@@ -1,12 +1,14 @@
 name: Test
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -29,7 +31,11 @@ jobs:
           $app = "$env:RUNNER_TEMP/PolicyAnalyzer-Local/Start-PolicyAnalyzer.ps1"
           $server = Start-Process pwsh -ArgumentList '-NoProfile', '-File', $app, '-NoBrowser' -PassThru
           try {
-            $page = Invoke-WebRequest http://localhost:8765/ -MaximumRetryCount 10 -RetryIntervalSec 2
+            $page = $null
+            foreach ($try in 1..30) {
+              try { $page = Invoke-WebRequest http://localhost:8765/ -TimeoutSec 5; break } catch { Start-Sleep 1 }
+            }
+            if (-not $page) { throw 'The local server did not start' }
             if ("$($page.Headers['Content-Security-Policy'])" -notlike "connect-src 'self';*") { throw 'Security header missing' }
             if ($IsLinux) {
               pip install --quiet playwright==1.49.1
