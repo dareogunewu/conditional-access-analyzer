@@ -1,0 +1,40 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check scripts
+        shell: pwsh
+        run: ./tests/Test-Repo.ps1
+      - name: Build the local app
+        shell: pwsh
+        run: ./scripts/Build-LocalPolicyAnalyzer.ps1 -Destination "$env:RUNNER_TEMP/PolicyAnalyzer-Local"
+      - name: Serve it and check the response
+        shell: pwsh
+        run: |
+          $app = "$env:RUNNER_TEMP/PolicyAnalyzer-Local/Start-PolicyAnalyzer.ps1"
+          $server = Start-Process pwsh -ArgumentList '-NoProfile', '-File', $app, '-NoBrowser' -PassThru
+          try {
+            $page = Invoke-WebRequest http://localhost:8765/ -MaximumRetryCount 10 -RetryIntervalSec 2
+            if ("$($page.Headers['Content-Security-Policy'])" -notlike "connect-src 'self';*") { throw 'Security header missing' }
+            if ($IsLinux) {
+              pip install --quiet playwright==1.49.1
+              playwright install --with-deps chromium
+              python3 ./tests/test_egress.py
+              if ($LASTEXITCODE -ne 0) { throw 'A connection was not blocked' }
+            }
+          } finally { Stop-Process -Id $server.Id }

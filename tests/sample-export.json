@@ -1,0 +1,172 @@
+{
+  "conditionalAccessPolicies": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "displayName": "Microsoft-managed: Block legacy authentication",
+      "state": "enabledForReportingButNotEnforced",
+      "createdDateTime": "2026-10-01T00:00:00Z",
+      "templateId": "22222222-2222-4222-8222-222222222222",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "excludeGroups": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": []
+        },
+        "clientAppTypes": [
+          "exchangeActiveSync",
+          "other"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "block"
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "displayName": "Microsoft-managed: Multifactor authentication for all users",
+      "state": "enabledForReportingButNotEnforced",
+      "createdDateTime": "2026-12-20T00:00:00Z",
+      "templateId": "22222222-2222-4222-8222-222222222222",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [],
+          "excludeGroups": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": []
+        },
+        "clientAppTypes": [
+          "all"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "displayName": "Microsoft-managed: Block device code flow",
+      "state": "disabled",
+      "createdDateTime": "2026-09-01T00:00:00Z",
+      "templateId": "22222222-2222-4222-8222-222222222222",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "excludeGroups": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": []
+        },
+        "clientAppTypes": [
+          "all"
+        ],
+        "authenticationFlows": {
+          "transferMethods": "deviceCodeFlow"
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "block"
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "displayName": "Contoso - Template based admin MFA",
+      "state": "enabled",
+      "createdDateTime": "2026-01-01T00:00:00Z",
+      "templateId": "22222222-2222-4222-8222-222222222222",
+      "conditions": {
+        "users": {
+          "includeRoles": [
+            "62e90394-69f5-4237-9190-012177145e10"
+          ],
+          "excludeUsers": [
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "excludeGroups": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": []
+        },
+        "clientAppTypes": [
+          "all"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "displayName": "Contoso - Block legacy auth",
+      "state": "enabled",
+      "createdDateTime": "2025-01-01T00:00:00Z",
+      "templateId": null,
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "excludeGroups": []
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ],
+          "excludeApplications": []
+        },
+        "clientAppTypes": [
+          "exchangeActiveSync",
+          "other"
+        ]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "block"
+        ]
+      }
+    }
+  ]
+}
