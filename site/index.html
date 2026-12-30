@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Access Analyzer</title>
+<meta name="description" content="See what your Microsoft Entra Conditional Access policies really protect. Runs on your own computer, for people and AI agents.">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top wrap">
+  <strong>Conditional Access Analyzer</strong>
+  <nav aria-label="Main"><a href="#agents">AI agents</a><a href="#managed">Microsoft-managed</a><a href="https://github.com/dareogunewu/conditional-access-analyzer">GitHub</a></nav>
+</header>
+<main>
+  <section class="hero wrap">
+    <h1>Know what your Conditional Access policies really protect</h1>
+    <p class="lead">Find the gaps, risky exclusions and policies Microsoft is about to turn on. It runs on your own computer, so your policies never touch this website.</p>
+    <p class="actions"><a class="button primary" href="/demo">Open the live demo</a><a class="button" href="https://github.com/dareogunewu/conditional-access-analyzer/archive/refs/heads/main.zip">Download</a></p>
+  </section>
+
+  <section class="wrap example" aria-labelledby="read">
+    <h2 id="read">Every policy in plain language, exceptions included</h2>
+    <div class="policy">
+      <div><h3>Who</h3><p>All users</p><p class="except">Except Service accounts</p></div>
+      <div><h3>What</h3><p>All resources</p></div>
+      <div><h3>When</h3><p>Any sign-in</p><p class="except">Except from Head office</p></div>
+      <div><h3>Then</h3><p>Require MFA</p></div>
+    </div>
+    <p class="verdict"><strong>MFA for all users: partial.</strong> Anyone signing in from the head office network skips it.</p>
+  </section>
+
+  <section class="wrap split">
+    <div><h2>Evidence, not a grade</h2>
+      <p>Eight baseline goals are in place, partial, report-only or missing, and each one shows the policies behind the answer.</p>
+      <p>Report-only policies never count as protection. Neither does MFA when a user can choose something else instead.</p>
+      <p>Save the results as PowerPoint, with one slide per policy, or as CSV. You can hide names first.</p></div>
+    <img src="/overview.png" width="2560" height="1600" alt="Overview page showing one of eight baseline goals in place for a sample tenant">
+  </section>
+
+  <section class="wrap split flip" id="managed">
+    <div><h2>Microsoft-managed policies don't stay in report-only</h2>
+      <p>Microsoft adds policies to eligible tenants and turns them on later if nobody acts. The analyzer estimates when, finds your similar policies and checks that emergency access is excluded.</p>
+      <p><a href="https://github.com/dareogunewu/conditional-access-analyzer/blob/main/docs/microsoft-managed-policies.md">Read how to handle them</a></p></div>
+    <img src="/managed.png" width="2560" height="1600" loading="lazy" alt="Microsoft-managed policies page with estimated dates and next steps">
+  </section>
+
+  <section class="band" id="agents"><div class="wrap">
+    <h2>Agents review, people decide</h2>
+    <p class="lead">A scheduled job exports and compares your policies. Your AI agent investigates through six local, read-only tools. No tool can change a policy, and names are hidden from the agent by default.</p>
+    <a href="/architecture.svg"><img src="/architecture.svg" width="1690" height="1090" loading="lazy" alt="Architecture: an export feeds one analysis engine that serves people, pipelines and AI agents. A person approves every change."></a>
+    <p><a href="https://github.com/dareogunewu/conditional-access-analyzer/blob/main/docs/agent.md">Set up an agent</a> or <a href="https://github.com/dareogunewu/conditional-access-analyzer/blob/main/docs/architecture.md">read the architecture and threat model</a></p>
+  </div></section>
+
+  <section class="wrap start">
+    <h2>Check your own policies</h2>
+    <ol>
+      <li><strong>Download</strong> the project and unzip it.</li>
+      <li><strong>Export</strong> with PowerShell 7. The script only reads.<pre><code>Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
+./Export-ConditionalAccess.ps1</code></pre></li>
+      <li><strong>Open</strong> <code>ConditionalAccessAnalyzer.html</code> and choose your export.</li>
+    </ol>
+    <p>It reads policy settings, not sign-in logs or group members. Test every change in report-only mode.</p>
+  </section>
+</main>
+<footer class="wrap"><p>Open source under the MIT license. Not affiliated with or endorsed by Microsoft. This website has no sign-in, tracking or file upload.</p></footer>
+</body>
+</html>

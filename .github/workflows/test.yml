@@ -26,7 +26,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: App matches its source
-        run: node build.js --check
+        run: |
+          node build.js --check
+          if ($LASTEXITCODE) { exit 1 }
+          node build.js --site
       - name: Analysis and agent tests
         run: node --test tests/engine.test.js tests/agent.test.js
       - name: Export and unattended review

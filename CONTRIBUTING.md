@@ -12,4 +12,6 @@ node --test tests/*.test.js
 pwsh ./tests/Test-Scripts.ps1
 ```
 
+The website is in `site/`. `node build.js --site` builds it, and Vercel publishes `main`. It must never read real policy files or ask anyone to sign in.
+
 `python tests/test_egress.py` needs Playwright. Use made-up data only; `node tests/make-sample.js` writes the sample file.

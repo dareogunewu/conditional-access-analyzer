@@ -9,7 +9,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; display: grid
 section { display: grid; gap: 14px; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .button { display: inline-block; font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); cursor: pointer; justify-self: start; }
-.button:hover { border-color: var(--accent); } .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button:hover { border-color: var(--accent); } a.button { text-decoration: none; } .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .hidden-input { position: absolute; opacity: 0; width: 1px; height: 1px; } .hidden-input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 2px; }
 .link { font: inherit; font-weight: 600; padding: 0; border: 0; background: none; color: var(--accent); text-align: left; text-decoration: underline; cursor: pointer; }
 .start { max-width: 760px; padding-top: 12vh; } .start h1 { font-size: 42px; } .brand { color: var(--accent); font-weight: 600; }

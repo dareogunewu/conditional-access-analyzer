@@ -10,4 +10,5 @@ review-*.pptx
 .env.local
 .vercel
 node_modules/
+dist-site/
 __pycache__/
